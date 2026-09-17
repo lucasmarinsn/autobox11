@@ -1,0 +1,90 @@
+﻿{% extends "base/layout.html" %}
+
+{% block title %}Entrar â€” AutoBox 11{% endblock %}
+{% block breadcrumb %}{% endblock %}
+
+{% block extra_css %}
+<style>
+.login-bg {
+    background: linear-gradient(160deg, #82C2D1 0%, #5FA8BA 55%, #3D8FA3 100%);
+}
+.login-card {
+    border: 0 !important;
+    border-radius: 1rem;
+}
+.login-logo {
+    height: 88px;
+    width: 88px;
+    border-radius: 1rem;
+    box-shadow: 0 8px 24px rgba(36, 88, 104, 0.25);
+}
+.login-powered {
+    color: rgba(255, 255, 255, 0.9);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="row justify-content-center min-vh-100 align-items-center login-bg">
+    <div class="col-xl-4 col-lg-5 col-md-6 col-sm-8">
+        <div class="card border-0 shadow-lg login-card">
+            <div class="card-body p-5">
+                <div class="text-center mb-4">
+                    <img src="{{ url_for('static', filename='images/autobox11-logo.jpg') }}" alt="AutoBox 11" class="mb-3 login-logo">
+                    <h1 class="h2 fw-bold mb-1">AutoBox 11</h1>
+                    <p class="text-muted mb-0">Entre para acessar a oficina</p>
+                </div>
+
+                {% if error_message %}
+                <div class="alert alert-danger" role="alert">{{ error_message }}</div>
+                {% endif %}
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+                <div class="alert alert-{{ 'danger' if category == 'error' else category }}" role="alert">
+                    {{ message }}
+                </div>
+                {% endfor %}
+                {% endwith %}
+
+                <form method="post" action="{{ url_for('auth.login') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <div class="mb-3">
+                        <label for="email" class="form-label">E-mail</label>
+                        <input
+                            type="email"
+                            class="form-control"
+                            id="email"
+                            name="email"
+                            value="{{ email|default('') }}"
+                            placeholder="admin@autobox11.local"
+                            autocomplete="email"
+                            required
+                            autofocus
+                        >
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="password" class="form-label">Senha</label>
+                        <input
+                            type="password"
+                            class="form-control"
+                            id="password"
+                            name="password"
+                            autocomplete="current-password"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit" class="btn btn-accent w-100 py-3 fw-semibold">
+                        Entrar
+                    </button>
+                </form>
+
+                <p class="text-center text-muted small mt-4 mb-0">Powered by Turnfy</p>
+            </div>
+        </div>
+    </div>
+</main>
+{% endblock %}

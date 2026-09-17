@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="abTitle">
+  <title id="abTitle">AutoBox 11</title>
+  <!-- Versão mark-only (transparente) para fundos claros -->
+  <g fill="none" stroke="#5FA8BA" stroke-width="22" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M118 340 L196 140 L250 140"/>
+    <path d="M160 278 H236"/>
+    <path d="M250 140 V340"/>
+    <path d="M250 140 H310 C372 140 392 176 392 208 C392 236 376 258 336 266"/>
+    <path d="M250 266 H330 C388 266 404 298 404 322 C404 352 380 370 330 370 H250"/>
+  </g>
+  <g transform="translate(168 392)" fill="#5FA8BA">
+    <circle r="18" fill="none" stroke="#5FA8BA" stroke-width="10"/>
+    <circle r="6"/>
+    <g stroke="#5FA8BA" stroke-width="8" stroke-linecap="round">
+      <path d="M0 -28 V-22"/><path d="M0 22 V28"/>
+      <path d="M28 0 H22"/><path d="M-28 0 H-22"/>
+      <path d="M20 -20 L15 -15"/><path d="M-20 20 L-15 15"/>
+      <path d="M20 20 L15 15"/><path d="M-20 -20 L-15 -15"/>
+    </g>
+  </g>
+  <path d="M300 392 A28 28 0 1 0 356 392" fill="none" stroke="#5FA8BA" stroke-width="16" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="abTitle abDesc">
+  <title id="abTitle">AutoBox 11</title>
+  <desc id="abDesc">Monograma AB em silhueta de carro com engrenagem — marca AutoBox 11</desc>
+  <rect width="512" height="512" rx="48" fill="#82C2D1"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="22" stroke-linecap="round" stroke-linejoin="round">
+    <!-- A (frente do carro) -->
+    <path d="M118 340 L196 140 L250 140"/>
+    <path d="M160 278 H236"/>
+    <!-- haste central compartilhada A/B -->
+    <path d="M250 140 V340"/>
+    <!-- B (teto e traseira) -->
+    <path d="M250 140 H310 C372 140 392 176 392 208 C392 236 376 258 336 266"/>
+    <path d="M250 266 H330 C388 266 404 298 404 322 C404 352 380 370 330 370 H250"/>
+  </g>
+  <!-- roda dianteira: engrenagem -->
+  <g transform="translate(168 392)" fill="#FFFFFF">
+    <circle r="18" fill="none" stroke="#FFFFFF" stroke-width="10"/>
+    <circle r="6"/>
+    <g stroke="#FFFFFF" stroke-width="8" stroke-linecap="round">
+      <path d="M0 -28 V-22"/><path d="M0 22 V28"/>
+      <path d="M28 0 H22"/><path d="M-28 0 H-22"/>
+      <path d="M20 -20 L15 -15"/><path d="M-20 20 L-15 15"/>
+      <path d="M20 20 L15 15"/><path d="M-20 -20 L-15 -15"/>
+    </g>
+  </g>
+  <!-- roda traseira: arco aberto -->
+  <path d="M300 392 A28 28 0 1 0 356 392" fill="none" stroke="#FFFFFF" stroke-width="16" stroke-linecap="round"/>
+</svg>

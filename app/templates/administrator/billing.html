@@ -1,0 +1,215 @@
+﻿{% extends "base/layout_with_sidebar.html" %}
+{% block title %}Billing Management - Administrator Portal{% endblock %}
+
+{% block breadcrumb_items %}
+<li class="breadcrumb-item"><a href="{{ url_for('main.dashboard') }}">Dashboard</a></li>
+<li class="breadcrumb-item active">Billing</li>
+{% endblock %}
+
+{% block admin_content %}
+<div class="container-fluid py-4">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <h1 class="h3 mb-0 d-flex align-items-center gap-2">
+                        <i class="ti ti-credit-card text-primary"></i>
+                        Billing Management
+                    </h1>
+                    <p class="text-muted mb-0">View and manage invoices and payments</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Billing Stats Summary -->
+    <div class="row mb-4">
+        <div class="col-sm-6 col-lg-3">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="badge bg-primary-lt me-2"><i class="ti ti-file-text"></i></span>
+                        <div class="subheader">Total Bills</div>
+                    </div>
+                    <div class="h1 mb-0">{{ billing_stats.total_bills|default(0) }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="badge bg-success-lt me-2"><i class="ti ti-circle-check"></i></span>
+                        <div class="subheader">Total Paid</div>
+                    </div>
+                    <div class="h1 mb-0">${{ "%.2f"|format(billing_stats.total_paid|default(0)|float) }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="badge bg-warning-lt me-2"><i class="ti ti-clock"></i></span>
+                        <div class="subheader">Unpaid</div>
+                    </div>
+                    <div class="h1 mb-0">${{ "%.2f"|format(billing_stats.total_unpaid|default(0)|float) }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="badge bg-danger-lt me-2"><i class="ti ti-alert-triangle"></i></span>
+                        <div class="subheader">Overdue</div>
+                    </div>
+                    <div class="h1 mb-0">${{ "%.2f"|format(billing_stats.total_overdue|default(0)|float) }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Tabs & Customer Filter -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body p-4">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                        <!-- Filter Tabs -->
+                        <ul class="nav nav-pills">
+                            <li class="nav-item">
+                                <a class="nav-link {% if not filter_type or filter_type == 'all' %}active{% endif %}"
+                                   href="{{ url_for('administrator.pay_bills') }}">
+                                    All
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {% if filter_type == 'unpaid' %}active{% endif %}"
+                                   href="{{ url_for('administrator.pay_bills', filter='unpaid') }}">
+                                    <i class="ti ti-clock me-1"></i>
+                                    Unpaid
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {% if filter_type == 'overdue' %}active{% endif %}"
+                                   href="{{ url_for('administrator.overdue_bills') }}">
+                                    <i class="ti ti-alert-triangle me-1"></i>
+                                    Overdue
+                                </a>
+                            </li>
+                        </ul>
+
+                        <!-- Customer Dropdown Filter -->
+                        <form method="get" class="d-flex align-items-center gap-2">
+                            <select class="form-select form-select-sm" name="customer" onchange="this.form.submit()" style="min-width: 200px;">
+                                <option value="">All Customers</option>
+                                {% for name in customer_names|default([]) %}
+                                <option value="{{ name }}" {% if customer_name == name %}selected{% endif %}>{{ name }}</option>
+                                {% endfor %}
+                            </select>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bills Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header" style="background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%); color: white;">
+                    <h5 class="card-title mb-0 d-flex align-items-center gap-2" style="color: white;">
+                        <i class="ti ti-file-text"></i>
+                        Bills
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-vcenter card-table">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Job ID</th>
+                                    <th>Customer</th>
+                                    <th>Date</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for bill in bills|default([]) %}
+                                <tr>
+                                    <td>
+                                        <span class="badge bg-primary">#{{ bill.job_id }}</span>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <i class="ti ti-user text-primary me-2"></i>
+                                            <strong>{{ bill.first_name }} {{ bill.family_name }}</strong>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="d-flex align-items-center gap-1">
+                                            <i class="ti ti-calendar text-muted"></i>
+                                            {{ bill.job_date }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="fw-bold">${{ "%.2f"|format(bill.total_cost|default(0)|float) }}</span>
+                                    </td>
+                                    <td>
+                                        {% if bill.paid == 1 %}
+                                        <span class="badge bg-success">
+                                            <i class="ti ti-circle-check me-1"></i>
+                                            Paid
+                                        </span>
+                                        {% elif bill.overdue is defined and bill.overdue %}
+                                        <span class="badge bg-danger">
+                                            <i class="ti ti-alert-triangle me-1"></i>
+                                            Overdue
+                                        </span>
+                                        {% else %}
+                                        <span class="badge bg-warning">
+                                            <i class="ti ti-clock me-1"></i>
+                                            Unpaid
+                                        </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if bill.paid != 1 %}
+                                        <form method="post" action="{{ url_for('administrator.pay_bills') }}" class="d-inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                            <input type="hidden" name="job_id" value="{{ bill.job_id }}">
+                                            <button type="submit" class="btn btn-sm btn-success">
+                                                <i class="ti ti-credit-card me-1"></i>
+                                                Pay
+                                            </button>
+                                        </form>
+                                        {% else %}
+                                        <span class="text-muted">
+                                            <i class="ti ti-check"></i>
+                                            Settled
+                                        </span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted py-4">
+                                        <i class="ti ti-inbox mb-2 d-block mx-auto" style="font-size: 48px;"></i>
+                                        No bills found
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

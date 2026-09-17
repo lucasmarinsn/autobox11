@@ -1,0 +1,111 @@
+﻿{% extends "base/layout.html" %}
+
+{% block title %}OrÃ§amento #{{ estimate.estimate_id }} - AutoBox 11{% endblock %}
+
+{% block breadcrumb_items %}
+    <li class="breadcrumb-item"><a href="{{ url_for('main.dashboard') }}">Painel</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('estimates.list_estimates') }}">OrÃ§amentos</a></li>
+    <li class="breadcrumb-item active">#{{ estimate.estimate_id }}</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-4 gap-3 flex-wrap">
+    <div>
+        <h1 class="h3 fw-bold mb-1">OrÃ§amento #{{ estimate.estimate_id }}</h1>
+        <p class="text-muted mb-0">
+            {{ estimate.customer.full_name if estimate.customer else '' }}
+            Â· {{ estimate.vehicle.display_label() if estimate.vehicle else '' }}
+            Â· {{ estimate.status_label }}
+        </p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        <a href="{{ url_for('estimates.print_estimate_internal', estimate_id=estimate.estimate_id) }}" class="btn btn-outline-secondary" target="_blank">
+            <i class="ti ti-printer me-1"></i>Imprimir
+        </a>
+        {% if estimate.status in ('awaiting_assessment', 'awaiting_approval') %}
+        <form method="post" action="{{ url_for('estimates.publish_estimate', estimate_id=estimate.estimate_id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-accent">
+                <i class="ti ti-link me-1"></i>Gerar link de aprovaÃ§Ã£o
+            </button>
+        </form>
+        {% endif %}
+        {% if estimate.status == 'approved' %}
+        <form method="post" action="{{ url_for('estimates.convert_estimate_to_work_order', estimate_id=estimate.estimate_id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-accent">
+                <i class="ti ti-tool me-1"></i>Converter em OS
+            </button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+{% if public_path %}
+<div class="alert alert-success" role="status">
+    <div class="fw-semibold mb-1">Link pÃºblico (copie e envie ao cliente)</div>
+    <code>{{ public_absolute_url or public_path }}</code>
+    {% if whatsapp_url %}
+    <div class="mt-2">
+        <a class="btn btn-sm btn-success" href="{{ whatsapp_url }}" target="_blank" rel="noopener">
+            Abrir WhatsApp com mensagem
+        </a>
+    </div>
+    {% endif %}
+    <div class="small text-muted mt-2">O token em texto puro sÃ³ Ã© exibido nesta sessÃ£o apÃ³s a geraÃ§Ã£o.</div>
+</div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header"><strong>ReclamaÃ§Ã£o</strong></div>
+            <div class="card-body">{{ estimate.complaint }}</div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header"><strong>DiagnÃ³stico</strong></div>
+            <div class="card-body">{{ estimate.diagnosis or 'â€”' }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-vcenter card-table">
+            <thead>
+                <tr>
+                    <th>Tipo</th>
+                    <th>DescriÃ§Ã£o</th>
+                    <th class="text-end">Qtd</th>
+                    <th class="text-end">Unit.</th>
+                    <th class="text-end">Desc.</th>
+                    <th class="text-end">Total</th>
+                    <th>AprovaÃ§Ã£o</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in estimate.items %}
+                <tr>
+                    <td>{{ item.item_type_label }}</td>
+                    <td>{{ item.description }}</td>
+                    <td class="text-end tabular-nums">{{ item.quantity }}</td>
+                    <td class="text-end tabular-nums">R$ {{ "%.2f"|format(item.unit_price|float) }}</td>
+                    <td class="text-end tabular-nums">R$ {{ "%.2f"|format(item.discount|float) }}</td>
+                    <td class="text-end tabular-nums">R$ {{ "%.2f"|format(item.line_total|float) }}</td>
+                    <td>{{ item.approval_label }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th colspan="5" class="text-end">Total</th>
+                    <th class="text-end tabular-nums">R$ {{ "%.2f"|format(estimate.total_amount|float) }}</th>
+                    <th></th>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+{% endblock %}

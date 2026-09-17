@@ -1,0 +1,55 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: autobox11
+      POSTGRES_USER: autobox11
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U autobox11 -d autobox11"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    environment:
+      FLASK_ENV: production
+      SECRET_KEY: ${SECRET_KEY:?Defina SECRET_KEY}
+      DATABASE_URL: postgresql://autobox11@db:5432/autobox11
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      DB_SSLMODE: disable
+      DB_CONNECT_TIMEOUT: 5
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${PORT:-5000}:5000"
+    volumes:
+      - uploads:/app/instance/uploads
+    networks:
+      - backend
+      - egress
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health/ready')"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  postgres_data:
+  uploads:
+
+networks:
+  backend:
+    internal: true
+  egress:

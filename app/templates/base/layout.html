@@ -1,0 +1,417 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AutoBox 11 â€” sistema de gestÃ£o para oficinas mecÃ¢nicas">
+    <meta name="author" content="AutoBox 11">
+
+    <!-- Neon Auth Configuration -->
+    {% if config and config.get('NEON_AUTH_URL') %}
+    <meta name="neon-auth-url" content="{{ config.get('NEON_AUTH_URL') }}">
+    {% endif %}
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+
+    <title>{% block title %}AutoBox 11{% endblock %}</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='images/autobox11-logo.jpg') }}">
+
+    <!-- Fonts (Operate) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+
+    <!-- Tabler CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/@tabler/core@1.4.0/dist/css/tabler.min.css" rel="stylesheet">
+
+    <!-- Tabler Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.37.1/dist/tabler-icons.min.css" rel="stylesheet">
+
+    <!-- Operate tokens + app overrides -->
+    <link href="{{ url_for('static', filename='css/operate.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/custom.css') }}" rel="stylesheet">
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <!-- Skip to main content (accessibility) -->
+    <a href="#main-content" class="visually-hidden-focusable">Ir para o conteÃºdo</a>
+
+    <!-- Navigation Bar -->
+    <header class="navbar navbar-expand-lg navbar-dark ab-navbar">
+        <div class="container-xl">
+            <!-- Brand Logo -->
+            <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('main.index') }}">
+                <img src="{{ url_for('static', filename='images/autobox11-logo.jpg') }}" alt="AutoBox 11" class="ab-navbar-logo">
+                <span>AutoBox 11{% if current_tenant %} &middot; {{ current_tenant.name }}{% endif %}</span>
+            </a>
+
+            {% if user_tenants and user_tenants|length > 1 %}
+            <!-- Organization Switcher -->
+            <div class="dropdown me-3">
+                <button class="btn btn-sm btn-outline-light dropdown-toggle d-flex align-items-center" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="ti ti-building me-1"></i>
+                    <span class="d-none d-md-inline">{{ current_tenant.name if current_tenant else 'Selecionar oficina' }}</span>
+                </button>
+                <ul class="dropdown-menu">
+                    <li><h6 class="dropdown-header">Oficinas</h6></li>
+                    {% for tenant in user_tenants %}
+                    <li>
+                        <a class="dropdown-item d-flex align-items-center" href="/org/{{ tenant.slug }}/dashboard">
+                            {% if current_tenant and tenant.id == current_tenant.id %}
+                            <i class="ti ti-check me-2 text-success"></i>
+                            {% else %}
+                            <span style="width: 14px; display: inline-block;" class="me-2"></span>
+                            {% endif %}
+                            {{ tenant.name }}
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <!-- Mobile Toggle Button -->
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false"             aria-label="Alternar navegaÃ§Ã£o">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <!-- Navigation Menu -->
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    {% if session.logged_in %}
+                        <!-- Dashboard -->
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.endpoint == 'main.dashboard' %}active{% endif %}" href="{{ url_for('main.dashboard') }}">
+                                <i class="ti ti-layout-dashboard me-1"></i>
+                                <span>Painel</span>
+                            </a>
+                        </li>
+
+                        {% if session.current_role in ('owner', 'admin') %}
+                            <!-- Admin/Owner Menu -->
+                            <li class="nav-item">
+                                <a class="nav-link {% if request.endpoint and 'administrator' in request.endpoint and 'dashboard' in request.endpoint %}active{% endif %}" href="{{ url_for('administrator.dashboard') }}">
+                                    <i class="ti ti-shield me-1"></i>
+                                    <span>AdministraÃ§Ã£o</span>
+                                </a>
+                            </li>
+                            <!-- Also show technician tools for admin/owner -->
+                            <li class="nav-item">
+                                <a class="nav-link {% if request.endpoint and 'technician' in request.endpoint and 'current' in request.endpoint %}active{% endif %}" href="{{ url_for('technician.current_jobs') }}">
+                                    <i class="ti ti-clipboard-list me-1"></i>
+                                    <span>Ordens de serviÃ§o</span>
+                                </a>
+                            </li>
+                        {% elif session.current_role in ('manager', 'technician') %}
+                            <!-- Technician/Manager Menu -->
+                            <li class="nav-item">
+                                <a class="nav-link {% if request.endpoint and 'technician' in request.endpoint and 'current' in request.endpoint %}active{% endif %}" href="{{ url_for('technician.current_jobs') }}">
+                                    <i class="ti ti-clipboard-list me-1"></i>
+                                    <span>Ordens de serviÃ§o</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {% if request.endpoint and 'technician' in request.endpoint and 'new' in request.endpoint %}active{% endif %}" href="{{ url_for('technician.new_job') }}">
+                                    <i class="ti ti-circle-plus me-1"></i>
+                                    <span>Nova OS</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {% if request.endpoint and 'technician' in request.endpoint and 'services' in request.endpoint %}active{% endif %}" href="{{ url_for('technician.services') }}">
+                                    <i class="ti ti-tool me-1"></i>
+                                    <span>ServiÃ§os</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {% if request.endpoint and 'technician' in request.endpoint and 'parts' in request.endpoint %}active{% endif %}" href="{{ url_for('technician.parts') }}">
+                                    <i class="ti ti-package me-1"></i>
+                                    <span>PeÃ§as</span>
+                                </a>
+                            </li>
+                        {% endif %}
+
+                        <!-- Common Menu Items -->
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.endpoint == 'main.customers' %}active{% endif %}" href="{{ url_for('main.customers') }}">
+                                <i class="ti ti-address-book me-1"></i>
+                                <span>Clientes</span>
+                            </a>
+                        </li>
+                        {% if session.current_role in ('owner', 'admin', 'manager', 'reception', 'technician') %}
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.endpoint and 'estimates' in request.endpoint %}active{% endif %}" href="{{ url_for('estimates.list_estimates') }}">
+                                <i class="ti ti-file-invoice me-1"></i>
+                                <span>OrÃ§amentos</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.endpoint and 'work_orders' in request.endpoint %}active{% endif %}" href="{{ url_for('work_orders.list_work_orders') }}">
+                                <i class="ti ti-tool me-1"></i>
+                                <span>Ordens de serviÃ§o</span>
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if session.current_role in ('owner', 'admin', 'manager', 'reception') %}
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.endpoint and 'daily_report' in (request.endpoint or '') %}active{% endif %}" href="{{ url_for('work_orders.daily_report') }}">
+                                <i class="ti ti-report-money me-1"></i>
+                                <span>RelatÃ³rio do dia</span>
+                            </a>
+                        </li>
+                        {% endif %}
+                    {% endif %}
+                </ul>
+
+                <!-- Right Side Menu -->
+                <ul class="navbar-nav">
+                    {% if session.logged_in %}
+                        <!-- Search -->
+                        <li class="nav-item me-3">
+                            <div style="position: relative;">
+                                <input type="text" class="form-control form-control-sm" placeholder="Buscar clientes..." id="globalSearch" autocomplete="off" style="min-width: 180px;" aria-label="Buscar clientes">
+                                <div class="search-results-dropdown" id="searchResultsDropdown"></div>
+                            </div>
+                        </li>
+
+                        <!-- Notifications -->
+                        <li class="nav-item dropdown me-3">
+                            <a class="nav-link position-relative" href="#" role="button" data-bs-toggle="dropdown">
+                                <i class="ti ti-bell"></i>
+                                {% if notification_count|default(0) > 0 %}
+                                <span class="badge bg-danger badge-notification">{{ notification_count }}</span>
+                                {% endif %}
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><h6 class="dropdown-header">NotificaÃ§Ãµes</h6></li>
+                                {% if overdue_bills_count|default(0) > 0 %}
+                                <li><a class="dropdown-item" href="{% if session.current_role in ('owner', 'admin') %}{{ url_for('administrator.overdue_bills') }}{% else %}#{% endif %}">
+                                    <div class="d-flex">
+                                        <i class="ti ti-alert-triangle text-warning me-2" aria-hidden="true"></i>
+                                        <div>
+                                            <div class="fw-semibold">Pagamentos em atraso</div>
+                                            <small class="text-secondary">{{ overdue_bills_count }} conta{{ 's' if overdue_bills_count != 1 }} em atraso</small>
+                                        </div>
+                                    </div>
+                                </a></li>
+                                {% endif %}
+                                {% if unpaid_bills_count|default(0) > 0 %}
+                                <li><a class="dropdown-item" href="{% if session.current_role in ('owner', 'admin') %}{{ url_for('administrator.pay_bills') }}{% else %}#{% endif %}">
+                                    <div class="d-flex">
+                                        <i class="ti ti-credit-card text-info me-2" aria-hidden="true"></i>
+                                        <div>
+                                            <div class="fw-semibold">Contas em aberto</div>
+                                            <small class="text-secondary">{{ unpaid_bills_count }} conta{{ 's' if unpaid_bills_count != 1 }} aguardando pagamento</small>
+                                        </div>
+                                    </div>
+                                </a></li>
+                                {% endif %}
+                                {% if notification_count|default(0) == 0 %}
+                                <li><span class="dropdown-item text-secondary">Nenhuma notificaÃ§Ã£o</span></li>
+                                {% endif %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item text-center" href="{{ url_for('main.dashboard') }}">Ver painel</a></li>
+                            </ul>
+                        </li>
+
+                        <!-- User Menu -->
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown">
+                                <span class="avatar avatar-sm bg-white-lt me-2"><i class="ti ti-user"></i></span>
+                                <div class="d-none d-md-block lh-sm">
+                                    <div class="fw-semibold">{{ session.user_id }}</div>
+                                    <small class="text-white-50">{{ session.current_role|title }}</small>
+                                </div>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="{{ url_for('main.dashboard') }}">
+                                    <i class="ti ti-layout-dashboard me-2" aria-hidden="true"></i>Painel
+                                </a></li>
+                                <li><a class="dropdown-item" href="{{ url_for('main.dashboard') }}">
+                                    <i class="ti ti-user me-2" aria-hidden="true"></i>Perfil
+                                </a></li>
+                                <li><a class="dropdown-item" href="{% if session.current_role in ('owner', 'admin') %}{{ url_for('administrator.org_settings') }}{% else %}{{ url_for('main.dashboard') }}{% endif %}">
+                                    <i class="ti ti-settings me-2" aria-hidden="true"></i>ConfiguraÃ§Ãµes
+                                </a></li>
+                                {% if user_tenants and user_tenants|length > 1 %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <a class="dropdown-item" href="#" onclick="document.querySelector('.org-switcher-btn')?.click(); return false;">
+                                        <i class="ti ti-switch-horizontal me-2" aria-hidden="true"></i>Trocar oficina
+                                    </a>
+                                </li>
+                                {% endif %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{{ url_for('main.help_page') }}">
+                                    <i class="ti ti-help me-2" aria-hidden="true"></i>Ajuda
+                                </a></li>
+                                <li><a class="dropdown-item" href="{{ url_for('main.about') }}">
+                                    <i class="ti ti-info-circle me-2" aria-hidden="true"></i>Sobre
+                                </a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form method="POST" action="{{ url_for('auth.logout') }}" class="px-3 py-1">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="dropdown-item text-danger border-0 bg-transparent w-100 text-start p-0">
+                                            <i class="ti ti-logout me-2" aria-hidden="true"></i>Sair
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <!-- Login Button -->
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ url_for('auth.login') }}">
+                                <i class="ti ti-login me-1"></i>
+                                <span>Entrar</span>
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <div class="page-wrapper flex-fill">
+        <!-- Breadcrumb Navigation -->
+        {% block breadcrumb %}
+        {% if session.logged_in %}
+        <div class="page-header d-print-none">
+            <div class="container-xl">
+                <ol class="breadcrumb mb-0 py-2">
+                    <li class="breadcrumb-item">
+                        <a href="{{ url_for('main.index') }}">
+                            <i class="ti ti-home" aria-hidden="true"></i> InÃ­cio
+                        </a>
+                    </li>
+                    {% block breadcrumb_items %}{% endblock %}
+                </ol>
+            </div>
+        </div>
+        {% endif %}
+        {% endblock %}
+
+        <!-- Toast Notifications -->
+        {% include 'components/toast_notifications.html' %}
+
+        <!-- Page Content -->
+        <div class="page-body" id="main-content">
+            <div class="container-xl py-4">
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer footer-transparent d-print-none">
+        <div class="container-xl">
+            <!-- Main footer row -->
+            <div class="row align-items-center py-2">
+                <div class="col-lg-auto d-flex flex-column mb-2 mb-lg-0">
+                    <div class="d-flex align-items-center">
+                        <img src="{{ url_for('static', filename='images/autobox11-logo.jpg') }}" alt="AutoBox 11" class="ab-footer-logo me-2">
+                        <span>AutoBox 11 &copy; <script>document.write(new Date().getFullYear())</script></span>
+                    </div>
+                    <span class="powered-by-turnfy mt-1">Powered by Turnfy</span>
+                </div>
+                <div class="col-lg-auto ms-lg-auto d-flex align-items-center gap-3 mb-2 mb-lg-0">
+                    <a href="{{ url_for('main.help_page') }}" class="link-secondary">
+                        <i class="ti ti-help me-1" aria-hidden="true"></i>Ajuda
+                    </a>
+                    <a href="{{ url_for('main.about') }}" class="link-secondary">
+                        <i class="ti ti-info-circle me-1" aria-hidden="true"></i>Sobre
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Libraries -->
+    <!-- Tabler JS (includes Bootstrap) -->
+    <script src="https://cdn.jsdelivr.net/npm/@tabler/core@1.4.0/dist/js/tabler.min.js"></script>
+
+    <!-- Moment.js for date handling -->
+    <script src="https://cdn.jsdelivr.net/npm/moment@2.29.4/moment.min.js"></script>
+
+    <!-- Chart.js for data visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <!-- Neon Auth Client -->
+    <script src="{{ url_for('static', filename='js/neon-auth.js') }}"></script>
+
+    <!-- Custom JavaScript -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+    <!-- Page-specific JavaScript -->
+    {% block extra_js %}{% endblock %}
+
+    <!-- Global Search Functionality -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('globalSearch');
+            const dropdown = document.getElementById('searchResultsDropdown');
+            if (!searchInput || !dropdown) return;
+
+            let searchTimeout;
+
+            searchInput.addEventListener('input', function() {
+                clearTimeout(searchTimeout);
+                const query = this.value.trim();
+
+                if (query.length < 2) {
+                    dropdown.classList.remove('show');
+                    dropdown.innerHTML = '';
+                    return;
+                }
+
+                searchTimeout = setTimeout(() => {
+                    fetch('/api/search/customers?q=' + encodeURIComponent(query))
+                        .then(r => r.json())
+                        .then(results => {
+                            if (results.length === 0) {
+                                dropdown.innerHTML = '<div class="search-no-results">No customers found</div>';
+                            } else {
+                                dropdown.innerHTML = results.slice(0, 8).map(c =>
+                                    '<a href="/customers/' + c.customer_id + '" class="search-result-item">' +
+                                        '<i class="ti ti-user" style="color:var(--tblr-secondary);"></i>' +
+                                        '<div>' +
+                                            '<div class="search-result-name">' + escapeHtml(c.full_name) + '</div>' +
+                                            '<div class="search-result-detail">' + escapeHtml(c.email || '') + (c.phone ? ' &middot; ' + escapeHtml(c.phone) : '') + '</div>' +
+                                        '</div>' +
+                                    '</a>'
+                                ).join('');
+                            }
+                            dropdown.classList.add('show');
+                        })
+                        .catch(() => {
+                            dropdown.innerHTML = '<div class="search-no-results">Search unavailable</div>';
+                            dropdown.classList.add('show');
+                        });
+                }, 300);
+            });
+
+            document.addEventListener('click', function(e) {
+                if (!searchInput.contains(e.target) && !dropdown.contains(e.target)) {
+                    dropdown.classList.remove('show');
+                }
+            });
+
+            searchInput.addEventListener('focus', function() {
+                if (dropdown.innerHTML && this.value.trim().length >= 2) {
+                    dropdown.classList.add('show');
+                }
+            });
+
+            function escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+        });
+    </script>
+</body>
+</html>

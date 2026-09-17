@@ -1,0 +1,324 @@
+﻿{% extends "base/layout.html" %}
+{% block title %}
+Modify Job #{{ data.job_id }} - AutoBox 11
+{% endblock %}
+
+{% block content %}
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <h1 class="h3 mb-0">
+                        <i class="ti ti-tool text-primary me-2"></i>
+                        Modify Job #{{ data.job_id }}
+                    </h1>
+                    <p class="text-muted mb-0">Update job details, add services and parts</p>
+                </div>
+                <div>
+                    <a href="{{ url_for('technician.current_jobs') }}" class="btn btn-outline-primary">
+                        <i class="ti ti-arrow-left me-1"></i>
+                        Back to Jobs
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Job Status Alert -->
+    {% if data.completed %}
+    <div class="alert alert-success border-0 shadow-sm mb-4">
+        <div class="d-flex">
+            <i class="ti ti-circle-check text-success me-2"></i>
+            <div>
+                <strong>Job Completed</strong>
+                <p class="mb-0">This job has been marked as completed. No further modifications are allowed.</p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Customer & Job Information Card -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="ti ti-user-circle me-2"></i>
+                        Customer & Job Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="info-item">
+                                <label class="info-label">Customer</label>
+                                <div class="info-value">
+                                    <i class="ti ti-user me-2 text-primary"></i>
+                                    {{ data.first_name }} {{ data.family_name }}
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <label class="info-label">Customer ID</label>
+                                <div class="info-value">
+                                    <i class="ti ti-hash me-2 text-secondary"></i>
+                                    {{ data.customer_id }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="info-item">
+                                <label class="info-label">Job Date</label>
+                                <div class="info-value">
+                                    <i class="ti ti-calendar-event me-2 text-primary"></i>
+                                    {{ data.job_date }}
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <label class="info-label">Total Cost</label>
+                                <div class="info-value">
+                                    <i class="ti ti-currency-dollar me-2 text-success"></i>
+                                    ${{ "%.2f"|format(data.total_cost|float) }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-md-6">
+                            <div class="info-item">
+                                <label class="info-label">Completion Status</label>
+                                <div class="info-value">
+                                    {% if data.completed %}
+                                        <span class="badge bg-success">
+                                            <i class="ti ti-circle-check me-1"></i>
+                                            Completed
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-warning">
+                                            <i class="ti ti-clock me-1"></i>
+                                            In Progress
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="info-item">
+                                <label class="info-label">Payment Status</label>
+                                <div class="info-value">
+                                    {% if data.paid %}
+                                        <span class="badge bg-success">
+                                            <i class="ti ti-credit-card me-1"></i>
+                                            Paid
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-danger">
+                                            <i class="ti ti-alert-triangle me-1"></i>
+                                            Unpaid
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Services and Parts Section -->
+    <div class="row">
+        <!-- Add Service Card -->
+        <div class="col-lg-6 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-info text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="ti ti-settings me-2"></i>
+                        Services Management
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <!-- Add Service Form -->
+                    <div class="mb-4">
+                        <h6 class="text-primary mb-3">
+                            <i class="ti ti-circle-plus me-2"></i>
+                            Add New Service
+                        </h6>
+                        <form method="POST" action="{{ url_for('add_service_to_job', job_id=data.job_id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label class="form-label">Service Type</label>
+                                    <select class="form-select" name="service_id" required {% if job_completed %}disabled{% endif %}>
+                                        <option value="">Select a service...</option>
+                                        {% for service in all_services %}
+                                            <option value="{{ service.service_id }}">
+                                                {{ service.service_name }} - ${{ "%.2f"|format(service.cost|float) }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label">Quantity</label>
+                                    <input type="number" name="service_qty" class="form-control" min="1" value="1" required {% if job_completed %}disabled{% endif %}>
+                                </div>
+                                <div class="col-6 d-flex align-items-end">
+                                    <button type="submit" class="btn btn-info w-100" {% if job_completed %}disabled{% endif %}>
+                                        <i class="ti ti-plus me-1"></i>
+                                        Add Service
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Current Services -->
+                    <div>
+                        <h6 class="text-secondary mb-3">
+                            <i class="ti ti-list-check me-2"></i>
+                            Current Services
+                        </h6>
+                        {% if services %}
+                            <div class="list-group">
+                                {% for service in services %}
+                                <div class="list-group-item">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="mb-1">{{ service.service_name }}</h6>
+                                            <small class="text-muted">Quantity: {{ service.qty }}</small>
+                                        </div>
+                                        <span class="badge bg-info rounded-pill">{{ service.qty }}</span>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="text-center py-4">
+                                <i class="ti ti-settings text-muted" style="font-size: 2rem;"></i>
+                                <p class="text-muted mt-2">No services added yet</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Parts Card -->
+        <div class="col-lg-6 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-success text-white">
+                    <h5 class="card-title mb-0">
+                        <i class="ti ti-puzzle me-2"></i>
+                        Parts Management
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <!-- Add Part Form -->
+                    <div class="mb-4">
+                        <h6 class="text-primary mb-3">
+                            <i class="ti ti-circle-plus me-2"></i>
+                            Add New Part
+                        </h6>
+                        <form method="POST" action="{{ url_for('add_part_to_job', job_id=data.job_id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label class="form-label">Part Type</label>
+                                    <select class="form-select" name="part_id" required {% if job_completed %}disabled{% endif %}>
+                                        <option value="">Select a part...</option>
+                                        {% for part in all_parts %}
+                                            <option value="{{ part.part_id }}">
+                                                {{ part.part_name }} - ${{ "%.2f"|format(part.cost|float) }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-6">
+                                    <label class="form-label">Quantity</label>
+                                    <input type="number" name="part_qty" class="form-control" min="1" value="1" required {% if job_completed %}disabled{% endif %}>
+                                </div>
+                                <div class="col-6 d-flex align-items-end">
+                                    <button type="submit" class="btn btn-success w-100" {% if job_completed %}disabled{% endif %}>
+                                        <i class="ti ti-plus me-1"></i>
+                                        Add Part
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Current Parts -->
+                    <div>
+                        <h6 class="text-secondary mb-3">
+                            <i class="ti ti-list-check me-2"></i>
+                            Current Parts
+                        </h6>
+                        {% if parts %}
+                            <div class="list-group">
+                                {% for part in parts %}
+                                <div class="list-group-item">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <div>
+                                            <h6 class="mb-1">{{ part.part_name }}</h6>
+                                            <small class="text-muted">Quantity: {{ part.qty }}</small>
+                                        </div>
+                                        <span class="badge bg-success rounded-pill">{{ part.qty }}</span>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <div class="text-center py-4">
+                                <i class="ti ti-puzzle text-muted" style="font-size: 2rem;"></i>
+                                <p class="text-muted mt-2">No parts added yet</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Complete Job Section -->
+    {% if not data.completed %}
+    <div class="row">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="card-title mb-0">
+                        <i class="ti ti-circle-check me-2"></i>
+                        Complete Job
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="alert alert-warning border-0 mb-3">
+                                <div class="d-flex">
+                                    <i class="ti ti-alert-triangle me-2"></i>
+                                    <div>
+                                        <strong>Important Notice</strong>
+                                        <p class="mb-0">Once this job is marked as completed, no further modifications can be made. Please ensure all services and parts have been added before completing.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="text-muted mb-0">
+                                Current total cost: <strong>${{ "%.2f"|format(data.total_cost|float) }}</strong>
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-md-end">
+                            <form action="{{ url_for('technician.complete_job', job_id=data['job_id']) }}" method="POST" class="d-inline">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-warning btn-lg" onclick="return confirm('Are you sure you want to mark this job as completed? This action cannot be undone.')">
+                                    <i class="ti ti-circle-check me-2"></i>
+                                    Mark as Completed
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,44 @@
+﻿{% extends "base/layout.html" %}
+
+{% block title %}PÃ¡gina nÃ£o encontrada â€” AutoBox 11{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 text-center">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-5">
+                <div class="empty">
+                    <div class="empty-icon"><i class="ti ti-search text-primary" style="font-size: 4rem;" aria-hidden="true"></i></div>
+                    <p class="empty-title">404 â€” PÃ¡gina nÃ£o encontrada</p>
+                    <p class="empty-subtitle text-secondary">
+                        A pÃ¡gina solicitada nÃ£o existe ou foi movida. Verifique o endereÃ§o ou use os links abaixo.
+                    </p>
+                    <div class="empty-action">
+                        <div class="d-flex gap-3 justify-content-center flex-wrap">
+                            <a href="{{ url_for('main.index') }}" class="btn btn-primary">
+                                <i class="ti ti-home me-2" aria-hidden="true"></i>InÃ­cio
+                            </a>
+                            {% if session.logged_in %}
+                                <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline-primary">
+                                    <i class="ti ti-layout-dashboard me-2" aria-hidden="true"></i>Painel
+                                </a>
+                            {% else %}
+                                <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary">
+                                    <i class="ti ti-login me-2" aria-hidden="true"></i>Entrar
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-4 pt-4 border-top">
+                    <small class="text-muted">Atalhos:</small>
+                    <div class="mt-2">
+                        <a href="{{ url_for('main.customers') }}" class="btn btn-sm btn-outline-secondary me-2 mb-1">Clientes</a>
+                        <a href="{{ url_for('main.help_page') }}" class="btn btn-sm btn-outline-secondary me-2 mb-1">Ajuda</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

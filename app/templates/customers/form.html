@@ -1,0 +1,103 @@
+﻿{% extends "base/layout.html" %}
+
+{% block title %}{% if action == 'edit' %}Editar cliente{% else %}Novo cliente{% endif %} - AutoBox 11{% endblock %}
+
+{% block breadcrumb_items %}
+    <li class="breadcrumb-item">
+        <a href="{{ url_for('main.dashboard') }}">Painel</a>
+    </li>
+    <li class="breadcrumb-item">
+        <a href="{{ url_for('main.customers') }}">Clientes</a>
+    </li>
+    <li class="breadcrumb-item active">{% if action == 'edit' %}Editar{% else %}Novo{% endif %}</li>
+{% endblock %}
+
+{% block content %}
+{% set person_type = customer.person_type if customer and customer.person_type else 'pf' %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 fw-bold text-gray-900 mb-2 d-flex align-items-center gap-2">
+            <i class="ti ti-{% if action == 'edit' %}pencil{% else %}user-plus{% endif %} text-primary"></i>
+            {% if action == 'edit' %}Editar cliente{% else %}Novo cliente{% endif %}
+        </h1>
+        <p class="text-muted mb-0">
+            Cadastre pessoa fÃ­sica ou jurÃ­dica com telefone e WhatsApp.
+        </p>
+    </div>
+    <a href="{{ url_for('main.customers') }}" class="btn btn-outline-secondary">
+        <i class="ti ti-arrow-left me-2"></i>Voltar
+    </a>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="ti ti-user me-1"></i>
+                    Dados do cliente
+                </h3>
+            </div>
+            <div class="card-body">
+                <form method="POST"
+                      action="{% if action == 'edit' %}{{ url_for('main.update_customer', customer_id=customer.customer_id) }}{% else %}{{ url_for('main.create_customer') }}{% endif %}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="row g-4">
+                        <div class="col-md-4">
+                            <label class="form-label fw-medium">Tipo <span class="text-danger">*</span></label>
+                            <select class="form-select" name="person_type" required>
+                                <option value="pf" {% if person_type == 'pf' %}selected{% endif %}>Pessoa fÃ­sica</option>
+                                <option value="pj" {% if person_type == 'pj' %}selected{% endif %}>Pessoa jurÃ­dica</option>
+                            </select>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label fw-medium">CPF / CNPJ <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="document" required
+                                   placeholder="Somente nÃºmeros ou mÃ¡scara"
+                                   value="{{ customer.document if customer else '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-medium">Nome / Nome fantasia</label>
+                            <input type="text" class="form-control" name="first_name"
+                                   placeholder="Nome ou fantasia"
+                                   value="{{ customer.first_name if customer else '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-medium">Sobrenome / RazÃ£o social <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="family_name" required
+                                   placeholder="Sobrenome ou razÃ£o social"
+                                   value="{{ customer.family_name if customer else '' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-medium">E-mail <span class="text-danger">*</span></label>
+                            <input type="email" class="form-control" name="email" required
+                                   placeholder="email@exemplo.com"
+                                   value="{{ customer.email if customer else '' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-medium">Telefone <span class="text-danger">*</span></label>
+                            <input type="tel" class="form-control" name="phone" required
+                                   placeholder="DDD + nÃºmero"
+                                   value="{{ customer.phone if customer else '' }}">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-medium">WhatsApp</label>
+                            <input type="tel" class="form-control" name="whatsapp"
+                                   placeholder="DDD + nÃºmero"
+                                   value="{{ customer.whatsapp if customer else '' }}">
+                        </div>
+                    </div>
+
+                    <div class="form-actions mt-4">
+                        <a href="{{ url_for('main.customers') }}" class="btn btn-outline-secondary">Cancelar</a>
+                        <button type="submit" class="btn btn-accent">
+                            <i class="ti ti-{% if action == 'edit' %}device-floppy{% else %}plus{% endif %} me-2"></i>
+                            {% if action == 'edit' %}Salvar{% else %}Cadastrar cliente{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

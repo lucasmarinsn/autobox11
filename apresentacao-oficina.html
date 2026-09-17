@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10141c">
+  <title>Turnfy Hub Oficina - apresentação</title>
+  <link rel="icon" href="/static/images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: oklch(0.2 0.02 250);
+      --muted: oklch(0.48 0.02 250);
+      --line: oklch(0.88 0.01 250);
+      --panel: #fff;
+      --bg: oklch(0.97 0.005 250);
+      --bg-soft: oklch(0.94 0.008 250);
+      --amber: oklch(0.72 0.145 65);
+      --amber-ink: oklch(0.22 0.04 65);
+      --hero: oklch(0.18 0.02 250);
+      --hero-ink: oklch(0.97 0.005 95);
+      --hero-muted: oklch(0.82 0.015 250);
+      --green: #15803d;
+      --blue: #1d4ed8;
+      --orange: #b45309;
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --radius: 6px;
+      --font-display: "Saira Condensed", "Arial Narrow", sans-serif;
+      --font-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+      --shadow: 0 18px 50px oklch(0.2 0.02 250 / 0.1);
+      --nav-h: 3.6rem;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { animation: none !important; transition: none !important; }
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.5 var(--font-body);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button { font: inherit; cursor: pointer; }
+    a { color: inherit; }
+
+    .deck {
+      height: 100vh;
+      overflow: auto;
+      scroll-snap-type: y mandatory;
+    }
+
+    .slide {
+      min-height: 100vh;
+      scroll-snap-align: start;
+      display: grid;
+      align-items: center;
+      padding: 5rem 0 3.5rem;
+    }
+
+    .wrap {
+      width: min(calc(100% - 2.5rem), 72rem);
+      margin-inline: auto;
+    }
+
+    .topbar {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 30;
+      height: var(--nav-h);
+      background: oklch(1 0 0 / 0.92);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+    }
+
+    .topbar .wrap {
+      height: var(--nav-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-family: var(--font-display);
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      text-decoration: none;
+      font-size: 1.05rem;
+    }
+
+    .brand img {
+      width: 2rem;
+      height: 2rem;
+      border-radius: 0.45rem;
+    }
+
+    .brand span { color: var(--amber); }
+
+    .nav {
+      display: flex;
+      gap: 0.25rem;
+    }
+
+    .nav button {
+      height: 2.15rem;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      padding: 0 0.85rem;
+      transition: background-color 160ms ease, color 160ms ease;
+    }
+
+    .nav button:hover {
+      background: var(--bg-soft);
+      color: var(--ink);
+    }
+
+    h1, h2, h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      text-wrap: balance;
+    }
+
+    h1 {
+      font-size: clamp(2.4rem, 6vw, 4.4rem);
+      line-height: 0.98;
+      text-transform: uppercase;
+      margin: 0 0 1rem;
+      max-width: 14ch;
+    }
+
+    h2 {
+      font-size: clamp(1.9rem, 4vw, 3rem);
+      line-height: 1.05;
+      text-transform: uppercase;
+      margin: 0 0 0.85rem;
+      max-width: 18ch;
+    }
+
+    .lead {
+      margin: 0;
+      font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+      color: var(--muted);
+      max-width: 42ch;
+      text-wrap: pretty;
+    }
+
+    .btns, .footer-actions {
+      display: flex;
+      gap: 0.7rem;
+      flex-wrap: wrap;
+      margin-top: 1.5rem;
+    }
+
+    .btn {
+      border: 1px solid var(--line);
+      background: white;
+      color: var(--ink);
+      border-radius: 999px;
+      min-height: 2.75rem;
+      padding: 0 1.15rem;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      transition: transform 140ms var(--ease-out), background-color 160ms ease, border-color 160ms ease;
+    }
+
+    .btn.primary {
+      border-color: var(--amber);
+      background: var(--amber);
+      color: var(--amber-ink);
+    }
+
+    .btn.primary:hover { background: oklch(0.78 0.14 65); }
+    .btn.ghost {
+      background: transparent;
+      border-color: oklch(1 0 0 / 0.35);
+      color: var(--hero-ink);
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .btn:active { transform: scale(0.97); }
+    }
+
+    /* Hero */
+    .hero {
+      background: var(--hero);
+      color: var(--hero-ink);
+      padding-top: 6rem;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 0.95fr 1.05fr;
+      gap: 2.5rem;
+      align-items: center;
+    }
+
+    .hero .lead { color: var(--hero-muted); }
+
+    .mock {
+      background: #f8fafc;
+      border: 7px solid #0f1218;
+      border-radius: 1.1rem;
+      box-shadow: 0 28px 70px oklch(0 0 0 / 0.35);
+      overflow: hidden;
+      color: var(--ink);
+    }
+
+    .mock-top {
+      height: 2.35rem;
+      background: #0f1218;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 0.9rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .mock-ui {
+      display: grid;
+      grid-template-columns: 9.5rem 1fr;
+      min-height: 26rem;
+    }
+
+    .side {
+      background: white;
+      border-right: 1px solid var(--line);
+      padding: 0.8rem;
+    }
+
+    .side div {
+      height: 2.1rem;
+      border-radius: var(--radius);
+      padding: 0.45rem 0.65rem;
+      font-weight: 700;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .side div.active {
+      background: oklch(0.94 0.03 65);
+      color: oklch(0.4 0.1 65);
+    }
+
+    .work { padding: 0.9rem; }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.5rem;
+      margin-bottom: 0.7rem;
+    }
+
+    .metric, .panel, .card, .price, .problem, .feature, .step {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 0.8rem;
+    }
+
+    .metric { padding: 0.7rem; }
+    .metric small {
+      display: block;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.7rem;
+    }
+    .metric b { font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+
+    .kanban {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+    }
+
+    .lane {
+      background: var(--bg-soft);
+      border-radius: var(--radius);
+      padding: 0.55rem;
+    }
+
+    .lane h4 {
+      margin: 0 0 0.45rem;
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .card { margin-bottom: 0.4rem; padding: 0.65rem; }
+    .card b { display: block; font-size: 0.82rem; }
+    .card small { color: var(--muted); font-size: 0.75rem; }
+
+    .light { background: var(--bg); }
+    .dark {
+      background: oklch(0.2 0.02 250);
+      color: white;
+    }
+    .dark .lead { color: #cbd5e1; }
+
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.75rem;
+      align-items: start;
+    }
+
+    .problem-list, .feature-grid, .flow, .plans {
+      display: grid;
+      gap: 0.85rem;
+      margin-top: 1.5rem;
+    }
+
+    .problem-list { grid-template-columns: repeat(2, 1fr); }
+    .feature-grid { grid-template-columns: repeat(3, 1fr); }
+    .flow { grid-template-columns: repeat(5, 1fr); }
+    .plans { grid-template-columns: repeat(3, 1fr); }
+
+    .problem, .feature, .step, .price {
+      box-shadow: var(--shadow);
+      padding: 1.25rem;
+    }
+
+    .problem b, .feature b, .step b {
+      display: block;
+      font-size: 1.1rem;
+      margin-bottom: 0.4rem;
+      font-family: var(--font-display);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .problem span, .feature span, .step span, .price span {
+      color: var(--muted);
+      display: block;
+    }
+
+    .step { min-height: 11rem; }
+    .step strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 2.2rem;
+      color: var(--amber);
+      margin-bottom: 0.45rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      color: var(--ink);
+    }
+
+    .table th {
+      text-align: left;
+      background: var(--bg-soft);
+      color: var(--muted);
+      font-size: 0.8rem;
+      padding: 0.8rem 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .table td {
+      padding: 0.9rem;
+      border-top: 1px solid #eef0f3;
+      vertical-align: top;
+    }
+
+    .pill {
+      display: inline-flex;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #166534;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.25rem 0.55rem;
+    }
+
+    .pill.blue { background: #dbeafe; color: #1e40af; }
+    .pill.orange { background: #ffedd5; color: #9a3412; }
+
+    .price.featured {
+      border-color: oklch(0.82 0.08 65);
+      box-shadow: 0 18px 50px oklch(0.55 0.1 65 / 0.18);
+    }
+
+    .price h3 {
+      font-size: 1.35rem;
+      text-transform: uppercase;
+    }
+
+    .value {
+      font-family: var(--font-display);
+      font-size: 2.1rem;
+      font-weight: 700;
+      margin: 0.45rem 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .price ul {
+      margin: 0.85rem 0 0;
+      padding-left: 1.1rem;
+      color: oklch(0.4 0.02 250);
+    }
+
+    .price li { margin: 0.4rem 0; }
+
+    .close {
+      background: linear-gradient(145deg, oklch(0.18 0.02 250), oklch(0.28 0.05 65));
+      color: white;
+    }
+
+    .close .lead { color: oklch(0.88 0.02 80); }
+
+    .script {
+      background: oklch(1 0 0 / 0.08);
+      border: 1px solid oklch(1 0 0 / 0.14);
+      border-radius: var(--radius);
+      padding: 1.15rem;
+      color: oklch(0.95 0.01 95);
+    }
+
+    .script h3 {
+      font-size: 1.2rem;
+      text-transform: uppercase;
+      margin-bottom: 0.65rem;
+    }
+
+    .script p { margin: 0 0 0.75rem; }
+    .note {
+      margin: 0;
+      color: oklch(0.78 0.02 80);
+      font-size: 0.88rem;
+    }
+
+    .section-space { margin-top: 1.5rem; }
+
+    @media (max-width: 960px) {
+      .hero-grid, .split, .feature-grid, .problem-list, .flow, .plans {
+        grid-template-columns: 1fr;
+      }
+      .mock-ui { grid-template-columns: 1fr; }
+      .side {
+        display: flex;
+        gap: 0.35rem;
+        overflow: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .side div { min-width: max-content; }
+      .metrics, .kanban { grid-template-columns: 1fr 1fr; }
+      .slide { padding: 5rem 0 2.5rem; }
+      .nav { display: none; }
+      h1 { max-width: none; }
+    }
+
+    @media (max-width: 560px) {
+      .wrap { width: min(calc(100% - 1.5rem), 72rem); }
+      .metrics, .kanban { grid-template-columns: 1fr; }
+      .btn { width: 100%; }
+      .table th:nth-child(3),
+      .table td:nth-child(3) { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="#topo">
+        <img src="/static/images/favicon.svg" alt="" width="32" height="32">
+        Turnfy <span>Hub</span>
+      </a>
+      <nav class="nav" aria-label="Seções">
+        <button type="button" data-go="0">Abertura</button>
+        <button type="button" data-go="1">Na oficina</button>
+        <button type="button" data-go="3">Sistema</button>
+        <button type="button" data-go="6">Piloto</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="deck" id="deck">
+    <!-- 0 Abertura -->
+    <section class="slide hero" id="topo">
+      <div class="wrap hero-grid">
+        <div>
+          <h1>Do balcão ao pagamento, no mesmo lugar.</h1>
+          <p class="lead">Clientes, veículos, OS, peças, orçamentos e financeiro. O dono acompanha a fila sem depender de papel e WhatsApp.</p>
+          <div class="btns">
+            <a class="btn primary" data-local-system href="/auth/dev-login">Abrir sistema</a>
+            <a class="btn ghost" href="#oficina">Ver como funciona</a>
+          </div>
+        </div>
+        <div class="mock" aria-hidden="true">
+          <div class="mock-top">
+            <span>Turnfy Hub Oficina</span>
+            <span>Painel</span>
+            <span>● ● ●</span>
+          </div>
+          <div class="mock-ui">
+            <aside class="side">
+              <div class="active">Painel</div>
+              <div>Ordens</div>
+              <div>Veículos</div>
+              <div>Orçamentos</div>
+              <div>Estoque</div>
+              <div>Financeiro</div>
+            </aside>
+            <section class="work">
+              <div class="metrics">
+                <div class="metric"><small>OS abertas</small><b>18</b></div>
+                <div class="metric"><small>Aprovadas</small><b>R$ 9,8k</b></div>
+                <div class="metric"><small>Aguardando peça</small><b>04</b></div>
+                <div class="metric"><small>Entregas hoje</small><b>07</b></div>
+              </div>
+              <div class="kanban">
+                <div class="lane">
+                  <h4>Diagnóstico</h4>
+                  <div class="card"><b>HB20 · JKL-4F22</b><small>Freio vibrando</small></div>
+                  <div class="card"><b>Onix · RTA-8C11</b><small>Revisão 60 mil km</small></div>
+                </div>
+                <div class="lane">
+                  <h4>Em serviço</h4>
+                  <div class="card"><b>Corolla · BGH-2A90</b><small>Troca de embreagem</small></div>
+                  <div class="card"><b>Gol · PQU-9D04</b><small>Suspensão dianteira</small></div>
+                </div>
+                <div class="lane">
+                  <h4>Pronto</h4>
+                  <div class="card"><b>Compass · KRD-7B18</b><small>Aguardando retirada</small></div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1 Na oficina -->
+    <section class="slide light" id="oficina">
+      <div class="wrap">
+        <h2>A oficina anda, o controle não.</h2>
+        <p class="lead">OS, orçamento, estoque e cobrança espalhados. No fim do dia o dono ainda pergunta o que ficou pronto e o que falta receber.</p>
+        <div class="problem-list">
+          <div class="problem">
+            <b>Orçamento some no WhatsApp</b>
+            <span>Cliente demora a responder, carro fica parado e a equipe perde o ritmo.</span>
+          </div>
+          <div class="problem">
+            <b>Peça some da margem</b>
+            <span>Sem baixa por OS, a compra vira urgência e o lucro fica no chute.</span>
+          </div>
+          <div class="problem">
+            <b>Histórico do carro some</b>
+            <span>Difícil lembrar o que já foi feito e oferecer a próxima revisão.</span>
+          </div>
+          <div class="problem">
+            <b>Financeiro fecha no escuro</b>
+            <span>Entrou serviço, mas falta ver pendência, ticket e o que ainda está aberto.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2 Proposta -->
+    <section class="slide dark">
+      <div class="wrap split">
+        <div>
+          <h2>Um painel para a fila da oficina.</h2>
+          <p class="lead">Cada carro entra com cliente, placa, diagnóstico, orçamento, peças, execução e pagamento na mesma trilha.</p>
+        </div>
+        <table class="table">
+          <thead>
+            <tr><th>Hoje</th><th>Com Turnfy</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>OS em papel ou planilha</td><td><span class="pill blue">OS digital com status</span></td></tr>
+            <tr><td>Orçamento solto no WhatsApp</td><td><span class="pill">Orçamento no veículo</span></td></tr>
+            <tr><td>Estoque na memória</td><td><span class="pill orange">Baixa e alerta de mínimo</span></td></tr>
+            <tr><td>Cobrança no fim do dia</td><td><span class="pill">Recebimento por OS</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3 Sistema -->
+    <section class="slide light" id="sistema">
+      <div class="wrap">
+        <h2>O que o sistema cobre no dia a dia.</h2>
+        <div class="feature-grid">
+          <div class="feature">
+            <b>Clientes e veículos</b>
+            <span>Placa, telefone, quilometragem, histórico e observações.</span>
+          </div>
+          <div class="feature">
+            <b>Ordem de serviço</b>
+            <span>Status por etapa, técnico, previsão, serviços e peças.</span>
+          </div>
+          <div class="feature">
+            <b>Orçamentos</b>
+            <span>Itens, mão de obra, desconto, total e aprovação.</span>
+          </div>
+          <div class="feature">
+            <b>Estoque de peças</b>
+            <span>Quantidade, mínimo, custo, preço e alerta de reposição.</span>
+          </div>
+          <div class="feature">
+            <b>Equipe</b>
+            <span>Quem está em cada OS e o andamento do serviço.</span>
+          </div>
+          <div class="feature">
+            <b>Financeiro</b>
+            <span>Vendido, recebido, pendente e fechamento do dia.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 Fluxo -->
+    <section class="slide light">
+      <div class="wrap">
+        <h2>Da entrada do carro à entrega.</h2>
+        <div class="flow">
+          <div class="step"><strong>1</strong><b>Recepção</b><span>Cliente, placa, queixa, km e checklist.</span></div>
+          <div class="step"><strong>2</strong><b>Diagnóstico</b><span>Técnico registra o que precisa ser feito.</span></div>
+          <div class="step"><strong>3</strong><b>Orçamento</b><span>Peças e mão de obra viram proposta.</span></div>
+          <div class="step"><strong>4</strong><b>Execução</b><span>OS aprovada entra na fila e baixa estoque.</span></div>
+          <div class="step"><strong>5</strong><b>Pagamento</b><span>Entrega, recebimento e histórico salvos.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 Demo reunião -->
+    <section class="slide dark">
+      <div class="wrap">
+        <h2>O que mostrar na reunião.</h2>
+        <table class="table section-space">
+          <thead>
+            <tr><th>Passo</th><th>Tela</th><th>Fala sugerida</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td>Painel</td><td>Aqui você vê o que está parado, o que entrega hoje e quanto tem a receber.</td></tr>
+            <tr><td>2</td><td>Nova OS</td><td>Quando o carro chega, já nasce com cliente, placa, km e problema.</td></tr>
+            <tr><td>3</td><td>Orçamentos</td><td>Cada serviço fica no veículo, com o valor aprovado.</td></tr>
+            <tr><td>4</td><td>Estoque</td><td>A peça entra na OS e deixa de sumir da margem.</td></tr>
+            <tr><td>5</td><td>Financeiro</td><td>No fim do dia: recebido, pendente e ticket médio.</td></tr>
+          </tbody>
+        </table>
+        <div class="footer-actions">
+          <a class="btn primary" data-local-system href="/auth/dev-login">Abrir Turnfy</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6 Piloto -->
+    <section class="slide light" id="piloto">
+      <div class="wrap">
+        <h2>Piloto para a primeira oficina.</h2>
+        <div class="plans">
+          <div class="price">
+            <h3>Setup</h3>
+            <div class="value">R$ 600</div>
+            <span>Configuração inicial com serviços, peças, técnicos e dados básicos.</span>
+            <ul>
+              <li>Oficina modelo montada</li>
+              <li>Treinamento rápido</li>
+              <li>Ajuste ao fluxo da casa</li>
+            </ul>
+          </div>
+          <div class="price featured">
+            <h3>Profissional</h3>
+            <div class="value">R$ 299/mês</div>
+            <span>Para oficina com equipe e estoque.</span>
+            <ul>
+              <li>OS, veículos e clientes</li>
+              <li>Orçamentos e financeiro</li>
+              <li>Estoque de peças</li>
+            </ul>
+          </div>
+          <div class="price">
+            <h3>Essencial</h3>
+            <div class="value">R$ 149/mês</div>
+            <span>Para sair do papel com o básico.</span>
+            <ul>
+              <li>Clientes e veículos</li>
+              <li>Ordens de serviço</li>
+              <li>Controle simples de valores</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7 Fechamento -->
+    <section class="slide close">
+      <div class="wrap split">
+        <div>
+          <h2>Coloca uma OS real da sua oficina no sistema?</h2>
+          <p class="lead">Um cliente, um veículo, um diagnóstico, um orçamento e o fechamento. Assim dá para sentir se encaixa na rotina.</p>
+          <div class="footer-actions">
+            <a class="btn primary" data-local-system href="/auth/dev-login">Abrir demo</a>
+            <a class="btn ghost" href="#piloto">Ver valores</a>
+          </div>
+        </div>
+        <div class="script">
+          <h3>Roteiro de fechamento</h3>
+          <p>Se em uma ou duas semanas a oficina controlar melhor as OS, não perder orçamento e enxergar o que falta receber, seguimos com a mensalidade. Se não encaixar, ajustamos antes de fechar.</p>
+          <p class="note">Piloto sugerido: 7 a 14 dias de acompanhamento.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const deck = document.getElementById("deck");
+    const slides = [...document.querySelectorAll(".slide")];
+
+    document.querySelectorAll("[data-go]").forEach((button) => {
+      button.addEventListener("click", () => {
+        slides[Number(button.dataset.go)].scrollIntoView({ behavior: "smooth" });
+      });
+    });
+
+    document.addEventListener("keydown", (event) => {
+      const current = Math.round(deck.scrollTop / window.innerHeight);
+      if (event.key === "ArrowDown" || event.key === "PageDown") {
+        slides[Math.min(slides.length - 1, current + 1)].scrollIntoView({ behavior: "smooth" });
+      }
+      if (event.key === "ArrowUp" || event.key === "PageUp") {
+        slides[Math.max(0, current - 1)].scrollIntoView({ behavior: "smooth" });
+      }
+    });
+
+    const localHost =
+      location.hostname === "127.0.0.1" ||
+      location.hostname === "localhost";
+
+    if (!localHost) {
+      document.querySelectorAll("[data-local-system]").forEach((link) => {
+        link.href = "mailto:contato@turnfy.local?subject=Demo%20Turnfy%20Hub%20Oficina";
+        link.textContent = "Pedir demonstração";
+      });
+      document.querySelectorAll("[data-commercial]").forEach((link) => {
+        link.href = "mailto:contato@turnfy.local?subject=Proposta%20Turnfy%20Hub";
+        link.textContent = "Pedir proposta";
+      });
+      document.querySelectorAll('link[rel="icon"], .brand img').forEach((el) => {
+        if (el.getAttribute("href") === "/static/images/favicon.svg") {
+          el.setAttribute("href", "favicon.svg");
+        }
+        if (el.getAttribute("src") === "/static/images/favicon.svg") {
+          el.setAttribute("src", "favicon.svg");
+        }
+      });
+    }
+  </script>
+</body>
+</html>

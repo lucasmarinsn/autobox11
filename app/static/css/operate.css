@@ -1,0 +1,160 @@
+/* AutoBox 11 — Operate tokens
+ * Product UI: scanability, contrast, focus, readable type.
+ * Temporary demo palette until AutoBox 11 confirms brand assets.
+ * ========================================================= */
+
+:root {
+    /* Brand AutoBox 11 — teal claro + branco (logo oficial) */
+    --ab-brand: #82C2D1;
+    --ab-brand-strong: #5FA8BA;
+    --ab-brand-deep: #3D8FA3;
+    --ab-brand-ink: #245868;
+    --ab-brand-contrast: #FFFFFF;
+
+    /* Neutrals (cool, alinhados ao teal) */
+    --ab-surface: #f4fafb;
+    --ab-surface-raised: #ffffff;
+    --ab-surface-muted: #e8f4f7;
+    --ab-ink: #16343d;
+    --ab-ink-muted: #3d5c66;
+    --ab-border: #c5dde4;
+
+    /* Primary chrome (contraste AA em botões/texto) */
+    --tblr-primary: var(--ab-brand-deep);
+    --tblr-primary-rgb: 61, 143, 163;
+
+    /* Accent = marca */
+    --accent: var(--ab-brand-strong);
+    --accent-hover: var(--ab-brand-deep);
+    --accent-contrast: var(--ab-brand-contrast);
+
+    /* Legacy aliases used by existing templates */
+    --repaisos-accent: var(--accent);
+    --repaisos-accent-hover: var(--accent-hover);
+
+    /* Focus */
+    --ab-focus-ring: var(--ab-brand-deep);
+    --ab-focus-offset: 2px;
+
+    /* Type */
+    --ab-font-sans: "DM Sans", "Source Sans 3", system-ui, sans-serif;
+    --ab-font-mono: "JetBrains Mono", ui-monospace, monospace;
+    --ab-body-size: 1rem;
+    --ab-body-line: 1.5;
+}
+
+html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+    color: var(--ab-ink);
+    background-color: var(--ab-surface);
+    font-family: var(--ab-font-sans);
+    font-size: var(--ab-body-size);
+    line-height: var(--ab-body-line);
+}
+
+/* Visible keyboard focus — never remove without replacement */
+:focus-visible {
+    outline: 2px solid var(--ab-focus-ring);
+    outline-offset: var(--ab-focus-offset);
+}
+
+.btn:focus:not(:focus-visible),
+.nav-link:focus:not(:focus-visible),
+.form-control:focus:not(:focus-visible),
+.form-select:focus:not(:focus-visible) {
+    outline: none;
+}
+
+.form-control:focus-visible,
+.form-select:focus-visible,
+.btn:focus-visible {
+    outline: 2px solid var(--ab-focus-ring);
+    outline-offset: var(--ab-focus-offset);
+    box-shadow: none;
+}
+
+/* Inputs ≥16px on small screens (avoid iOS zoom) */
+@media (max-width: 575.98px) {
+    .form-control,
+    .form-select,
+    textarea.form-control {
+        font-size: 16px;
+    }
+}
+
+/* Tabular numbers for money and counts */
+.money,
+.tabular-nums,
+.table .col-money,
+[data-tabular="true"] {
+    font-variant-numeric: tabular-nums;
+    font-family: var(--ab-font-mono), var(--ab-font-sans);
+}
+
+/* Touch-friendly primary actions in operate surfaces */
+.btn-accent,
+.navbar .btn,
+.page-body .btn-primary {
+    min-height: 2.5rem;
+}
+
+@media (pointer: coarse) {
+    .btn,
+    .nav-link,
+    .dropdown-item {
+        min-height: 44px;
+    }
+}
+
+/* Discreet powered-by credit */
+.powered-by-turnfy {
+    font-size: 0.75rem;
+    color: var(--ab-ink-muted);
+    letter-spacing: 0.01em;
+}
+
+/* Brand chrome */
+.ab-navbar {
+    background-color: var(--ab-brand-deep) !important;
+    border-bottom: 3px solid var(--ab-brand) !important;
+}
+
+.ab-navbar-logo {
+    height: 36px;
+    width: 36px;
+    border-radius: 0.5rem;
+    background: var(--ab-brand);
+}
+
+.ab-footer-logo {
+    height: 28px;
+    width: 28px;
+    border-radius: 0.35rem;
+}
+
+/* Selection carries brand neutrally */
+::selection {
+    background: color-mix(in srgb, var(--accent) 28%, white);
+    color: var(--ab-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .page-body {
+        transition: opacity 160ms ease-out;
+    }
+}

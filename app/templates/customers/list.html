@@ -1,0 +1,167 @@
+﻿{% extends "base/layout.html" %}
+
+{% block title %}Clientes - AutoBox 11{% endblock %}
+
+{% block breadcrumb_items %}
+    <li class="breadcrumb-item">
+        <a href="{{ url_for('main.dashboard') }}">Painel</a>
+    </li>
+    <li class="breadcrumb-item active">Clientes</li>
+{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 fw-bold text-gray-900 mb-2 d-flex align-items-center gap-2">
+            <i class="ti ti-users text-primary"></i>
+            Clientes
+        </h1>
+        <p class="text-muted mb-0">Cadastro de clientes e veÃ­culos da oficina</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('main.new_customer') }}" class="btn btn-accent">
+            <i class="ti ti-user-plus me-2"></i>Novo cliente
+        </a>
+    </div>
+</div>
+
+<!-- Search & Filter Bar -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" action="{{ url_for('main.customers') }}" class="row g-3 align-items-end">
+            <div class="col">
+                <label class="form-label">Buscar:</label>
+                <div class="input-icon">
+                    <span class="input-icon-addon"><i class="ti ti-search"></i></span>
+                    <input type="text" class="form-control" name="search"
+                           placeholder="Nome, documento, e-mail ou telefone..."
+                           value="{{ search_query }}">
+                </div>
+            </div>
+            <div class="col-auto">
+                <label class="form-label">Filtrar por:</label>
+                <select class="form-select" name="search_type">
+                    <option value="both" {% if search_type == 'both' %}selected{% endif %}>Todos</option>
+                    <option value="first_name" {% if search_type == 'first_name' %}selected{% endif %}>Nome</option>
+                    <option value="family_name" {% if search_type == 'family_name' %}selected{% endif %}>Sobrenome / razÃ£o</option>
+                </select>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary">
+                    <i class="ti ti-search me-1"></i>Buscar
+                </button>
+            </div>
+            {% if search_query %}
+            <div class="col-auto">
+                <a href="{{ url_for('main.customers') }}" class="btn btn-outline-secondary">Limpar</a>
+            </div>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+<!-- Stats -->
+<div class="row mb-4">
+    <div class="col-md-4 col-sm-6 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-2">
+                    <span class="badge bg-primary-lt me-2"><i class="ti ti-users"></i></span>
+                    <div class="subheader">{% if search_query %}Resultados{% else %}Total de clientes{% endif %}</div>
+                </div>
+                <div class="h1 mb-0">{{ customers|length }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Customer Table -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="ti ti-address-book me-1"></i>
+            {% if search_query %}Resultados da busca{% else %}Todos os clientes{% endif %}
+        </h3>
+    </div>
+
+    {% if customers %}
+    <div class="table-responsive">
+        <table class="table table-vcenter card-table">
+            <thead>
+                <tr>
+                    <th>Cliente</th>
+                    <th>E-mail</th>
+                    <th>Telefone</th>
+                    <th>AÃ§Ãµes</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for customer in customers %}
+                <tr>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <div class="rounded-circle bg-primary bg-opacity-10 p-2 me-3 d-flex align-items-center justify-content-center">
+                                <i class="ti ti-user text-primary"></i>
+                            </div>
+                            <div>
+                                <a href="{{ url_for('main.customer_detail', customer_id=customer.customer_id) }}" class="fw-semibold text-decoration-none">
+                                    {{ customer.full_name }}
+                                </a>
+                                <small class="text-muted d-block">ID: #{{ customer.customer_id }}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="d-flex align-items-center gap-1">
+                            <i class="ti ti-mail text-muted"></i>
+                            {{ customer.email or 'â€”' }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="d-flex align-items-center gap-1">
+                            <i class="ti ti-phone text-muted"></i>
+                            {{ customer.phone or 'â€”' }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="d-flex gap-1">
+                            <a href="{{ url_for('main.customer_detail', customer_id=customer.customer_id) }}"
+                               class="btn btn-sm btn-outline-primary" title="Ver">
+                                <i class="ti ti-eye"></i>
+                            </a>
+                            <a href="{{ url_for('main.edit_customer', customer_id=customer.customer_id) }}"
+                               class="btn btn-sm btn-outline-secondary" title="Editar">
+                                <i class="ti ti-pencil"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty">
+        <div class="empty-icon"><i class="ti ti-users"></i></div>
+        <p class="empty-title">
+            {% if search_query %}Nenhum cliente encontrado{% else %}Nenhum cliente ainda{% endif %}
+        </p>
+        <p class="empty-subtitle text-secondary">
+            {% if search_query %}
+                Nenhum cliente corresponde Ã  busca. Tente outro termo.
+            {% else %}
+                Comece cadastrando o primeiro cliente da oficina.
+            {% endif %}
+        </p>
+        {% if not search_query %}
+        <div class="empty-action">
+            <a href="{{ url_for('main.new_customer') }}" class="btn btn-accent">
+                <i class="ti ti-user-plus me-2"></i>Novo cliente
+            </a>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

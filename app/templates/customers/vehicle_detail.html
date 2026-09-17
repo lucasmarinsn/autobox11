@@ -1,0 +1,54 @@
+﻿{% extends "base/layout.html" %}
+
+{% block title %}{{ vehicle.plate }} - AutoBox 11{% endblock %}
+
+{% block breadcrumb_items %}
+    <li class="breadcrumb-item"><a href="{{ url_for('main.customers') }}">Clientes</a></li>
+    {% if customer %}
+    <li class="breadcrumb-item">
+        <a href="{{ url_for('main.customer_detail', customer_id=customer.customer_id) }}">{{ customer.full_name }}</a>
+    </li>
+    {% endif %}
+    <li class="breadcrumb-item active">{{ vehicle.plate }}</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-2">{{ vehicle.display_label() }}</h1>
+        <p class="text-muted mb-0">
+            {% if vehicle.year %}{{ vehicle.year }} Â· {% endif %}
+            {% if vehicle.color %}{{ vehicle.color }} Â· {% endif %}
+            {% if vehicle.mileage is not none %}{{ vehicle.mileage }} km{% endif %}
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('main.edit_vehicle', vehicle_id=vehicle.vehicle_id) }}" class="btn btn-accent">Editar</a>
+        {% if customer %}
+        <a href="{{ url_for('main.customer_detail', customer_id=customer.customer_id) }}" class="btn btn-outline-secondary">Voltar ao cliente</a>
+        {% endif %}
+    </div>
+</div>
+
+{% if vehicle.notes %}
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="subheader">ObservaÃ§Ãµes</div>
+        <p class="mb-0">{{ vehicle.notes }}</p>
+    </div>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title"><i class="ti ti-history me-1"></i>HistÃ³rico do veÃ­culo</h3>
+    </div>
+    <div class="empty">
+        <div class="empty-icon"><i class="ti ti-file-text"></i></div>
+        <p class="empty-title">HistÃ³rico vazio</p>
+        <p class="empty-subtitle text-secondary">
+            Nenhum orÃ§amento ou ordem de serviÃ§o registrado ainda para este veÃ­culo.
+        </p>
+    </div>
+</div>
+{% endblock %}

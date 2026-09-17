@@ -1,0 +1,234 @@
+﻿{% extends "base/layout.html" %}
+
+{% block title %}OS #{{ work_order.work_order_id }} - AutoBox 11{% endblock %}
+
+{% block breadcrumb_items %}
+    <li class="breadcrumb-item"><a href="{{ url_for('main.dashboard') }}">Painel</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('work_orders.list_work_orders') }}">Ordens de serviÃ§o</a></li>
+    <li class="breadcrumb-item active">#{{ work_order.work_order_id }}</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-4 gap-3 flex-wrap">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Ordem de serviÃ§o #{{ work_order.work_order_id }}</h1>
+        <p class="text-muted mb-0">
+            {{ work_order.customer.full_name if work_order.customer else '' }}
+            Â· {{ work_order.vehicle.display_label() if work_order.vehicle else '' }}
+            Â· {{ work_order.status_label }}
+        </p>
+    </div>
+    <div class="d-flex gap-2 flex-wrap">
+        <a href="{{ url_for('work_orders.print_work_order', work_order_id=work_order.work_order_id) }}"
+           class="btn btn-outline-secondary" target="_blank">
+            <i class="ti ti-printer me-1"></i>Imprimir
+        </a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card"><div class="card-body">
+            <div class="subheader">Total</div>
+            <div class="h2 mb-0 font-monospace">R$ {{ "%.2f"|format(work_order.total_amount|float) }}</div>
+        </div></div>
+    </div>
+    <div class="col-md-3">
+        <div class="card"><div class="card-body">
+            <div class="subheader">Pago</div>
+            <div class="h2 mb-0 font-monospace">R$ {{ "%.2f"|format(work_order.amount_paid|float) }}</div>
+        </div></div>
+    </div>
+    <div class="col-md-3">
+        <div class="card"><div class="card-body">
+            <div class="subheader">Saldo</div>
+            <div class="h2 mb-0 font-monospace">R$ {{ "%.2f"|format(work_order.balance_due|float) }}</div>
+        </div></div>
+    </div>
+    <div class="col-md-3">
+        <div class="card"><div class="card-body">
+            <div class="subheader">Status</div>
+            <div class="h2 mb-0">{{ work_order.status_label }}</div>
+        </div></div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header"><strong>ReclamaÃ§Ã£o</strong></div>
+            <div class="card-body">{{ work_order.complaint }}</div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header"><strong>DiagnÃ³stico</strong></div>
+            <div class="card-body">{{ work_order.diagnosis or 'â€”' }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header"><strong>Itens</strong></div>
+    <div class="table-responsive">
+        <table class="table table-vcenter card-table">
+            <thead>
+                <tr>
+                    <th>Tipo</th>
+                    <th>DescriÃ§Ã£o</th>
+                    <th class="text-end">Qtd</th>
+                    <th class="text-end">Unit.</th>
+                    <th class="text-end">Desc.</th>
+                    <th class="text-end">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in work_order.items %}
+                <tr>
+                    <td>{{ item.item_type_label }}</td>
+                    <td>{{ item.description }}</td>
+                    <td class="text-end font-monospace">{{ item.quantity }}</td>
+                    <td class="text-end font-monospace">R$ {{ "%.2f"|format(item.unit_price|float) }}</td>
+                    <td class="text-end font-monospace">R$ {{ "%.2f"|format(item.discount|float) }}</td>
+                    <td class="text-end font-monospace">R$ {{ "%.2f"|format(item.line_total|float) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header"><strong>AvanÃ§ar status</strong></div>
+            <div class="card-body">
+                {% if next_statuses %}
+                <form method="post" action="{{ url_for('work_orders.update_status', work_order_id=work_order.work_order_id) }}" class="row g-2 align-items-end">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="col-md-7">
+                        <label class="form-label" for="status">PrÃ³ximo status</label>
+                        <select class="form-select" id="status" name="status" required>
+                            {% for code, label in next_statuses %}
+                            <option value="{{ code }}">{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-5">
+                        <button type="submit" class="btn btn-accent w-100">Atualizar</button>
+                    </div>
+                </form>
+                {% else %}
+                <p class="text-muted mb-0">Nenhuma transiÃ§Ã£o disponÃ­vel neste estado.</p>
+                {% endif %}
+                {% if work_order.status_history %}
+                <hr>
+                <ul class="list-unstyled mb-0 small">
+                    {% for h in work_order.status_history %}
+                    <li class="mb-1">
+                        {{ h.changed_at.strftime('%d/%m/%Y %H:%M') if h.changed_at else '' }}
+                        â†’ {{ work_order.STATUS_LABELS.get(h.to_status, h.to_status) }}
+                        {% if h.note %}<span class="text-muted">({{ h.note }})</span>{% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header"><strong>Pagamento (Pix / dinheiro / cartÃ£o)</strong></div>
+            <div class="card-body">
+                {% if work_order.balance_due > 0 and work_order.status != 'cancelled' %}
+                <form method="post" action="{{ url_for('work_orders.register_payment', work_order_id=work_order.work_order_id) }}" class="row g-2">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="col-md-4">
+                        <label class="form-label" for="amount">Valor (R$)</label>
+                        <input class="form-control" id="amount" name="amount" required placeholder="100,00">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="method">Forma</label>
+                        <select class="form-select" id="method" name="method">
+                            {% for code, label in payment_methods.items() %}
+                            <option value="{{ code }}" {% if code == 'pix' %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="notes">ObservaÃ§Ã£o</label>
+                        <input class="form-control" id="notes" name="notes" maxlength="255">
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-accent">Registrar pagamento</button>
+                    </div>
+                </form>
+                {% else %}
+                <p class="text-muted mb-0">Sem saldo pendente ou OS cancelada.</p>
+                {% endif %}
+                {% if work_order.payments %}
+                <hr>
+                <ul class="list-unstyled mb-0 small">
+                    {% for p in work_order.payments %}
+                    <li class="mb-1">
+                        {{ p.method_label }} Â· R$ {{ "%.2f"|format(p.amount|float) }}
+                        Â· {{ p.paid_at.strftime('%d/%m/%Y %H:%M') if p.paid_at else '' }}
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+                <p class="small text-muted mt-3 mb-0">
+                    Registro operacional. NÃ£o substitui documento fiscal nem contabilidade.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header"><strong>Checklist de entrada / saÃ­da</strong></div>
+    <div class="card-body">
+        <form method="post" action="{{ url_for('work_orders.save_checklist', work_order_id=work_order.work_order_id) }}" class="row g-2">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="col-md-2">
+                <label class="form-label" for="phase">Fase</label>
+                <select class="form-select" id="phase" name="phase">
+                    <option value="entry">Entrada</option>
+                    <option value="exit">SaÃ­da</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label" for="mileage">Km</label>
+                <input class="form-control" id="mileage" name="mileage" inputmode="numeric">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label" for="fuel_level">CombustÃ­vel</label>
+                <input class="form-control" id="fuel_level" name="fuel_level" placeholder="meio">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="damages_notes">Avarias</label>
+                <input class="form-control" id="damages_notes" name="damages_notes">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="belongings_notes">Objetos</label>
+                <input class="form-control" id="belongings_notes" name="belongings_notes">
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-outline-primary">Salvar checklist</button>
+            </div>
+        </form>
+        {% if work_order.checklists %}
+        <hr>
+        {% for c in work_order.checklists %}
+        <div class="small mb-2">
+            <strong>{{ c.phase_label }}</strong>
+            Â· km {{ c.mileage if c.mileage is not none else 'â€”' }}
+            Â· combustÃ­vel {{ c.fuel_level or 'â€”' }}
+            {% if c.damages_notes %}<div>Avarias: {{ c.damages_notes }}</div>{% endif %}
+            {% if c.belongings_notes %}<div>Objetos: {{ c.belongings_notes }}</div>{% endif %}
+        </div>
+        {% endfor %}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

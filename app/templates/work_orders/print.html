@@ -1,0 +1,53 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <title>OS #{{ work_order.work_order_id }} - AutoBox 11</title>
+    <style>
+        body { font-family: "Source Sans 3", system-ui, sans-serif; margin: 2rem; color: #245868; }
+        h1 { font-size: 1.5rem; margin-bottom: 0.25rem; }
+        .muted { color: #64748b; }
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        th, td { border-bottom: 1px solid #e2e8f0; padding: 0.4rem 0.25rem; text-align: left; }
+        .num { text-align: right; font-variant-numeric: tabular-nums; }
+        .footer { margin-top: 2rem; font-size: 0.85rem; color: #64748b; }
+        @media print { body { margin: 1rem; } }
+    </style>
+</head>
+<body>
+    <h1>AutoBox 11</h1>
+    <p class="muted">Ordem de serviÃ§o #{{ work_order.work_order_id }} Â· {{ work_order.status_label }}</p>
+    <p>
+        <strong>{{ work_order.customer.full_name if work_order.customer else '' }}</strong><br>
+        {{ work_order.vehicle.display_label() if work_order.vehicle else '' }}
+    </p>
+    <p><strong>ReclamaÃ§Ã£o:</strong> {{ work_order.complaint }}</p>
+    <p><strong>DiagnÃ³stico:</strong> {{ work_order.diagnosis or 'â€”' }}</p>
+    <table>
+        <thead>
+            <tr>
+                <th>Tipo</th>
+                <th>DescriÃ§Ã£o</th>
+                <th class="num">Qtd</th>
+                <th class="num">Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in work_order.items %}
+            <tr>
+                <td>{{ item.item_type_label }}</td>
+                <td>{{ item.description }}</td>
+                <td class="num">{{ item.quantity }}</td>
+                <td class="num">R$ {{ "%.2f"|format(item.line_total|float) }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <p class="num"><strong>Total: R$ {{ "%.2f"|format(work_order.total_amount|float) }}</strong></p>
+    <p class="num">Pago: R$ {{ "%.2f"|format(work_order.amount_paid|float) }} Â· Saldo: R$ {{ "%.2f"|format(work_order.balance_due|float) }}</p>
+    <div class="footer">
+        Documento operacional AutoBox 11. NÃ£o substitui documento fiscal.<br>
+        Powered by Turnfy
+    </div>
+</body>
+</html>

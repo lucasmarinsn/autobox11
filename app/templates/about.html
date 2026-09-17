@@ -1,0 +1,84 @@
+﻿{% extends "base/layout.html" %}
+
+{% block title %}Sobre â€” AutoBox 11{% endblock %}
+
+{% block breadcrumb_items %}
+<li class="breadcrumb-item active">Sobre</li>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-sm mb-4" style="border-top: 4px solid var(--accent) !important;">
+            <div class="card-body p-5">
+                <div class="d-flex align-items-center mb-4">
+                    <img src="{{ url_for('static', filename='images/autobox11-logo.jpg') }}" alt="AutoBox 11" style="height: 56px; width: auto;" class="me-3">
+                    <div>
+                        <h1 class="h2 fw-bold mb-1">AutoBox 11</h1>
+                        <p class="text-muted mb-0">Sistema de gestÃ£o para oficinas mecÃ¢nicas</p>
+                    </div>
+                </div>
+                <p class="text-muted mb-2">
+                    A AutoBox 11 organiza o dia a dia da oficina: clientes, veÃ­culos, orÃ§amentos,
+                    ordens de serviÃ§o, peÃ§as e pagamentos â€” com isolamento por empresa.
+                </p>
+                <p class="powered-by-turnfy mb-0">Powered by Turnfy</p>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h2 class="h4 fw-bold mb-4">O que vocÃª encontra</h2>
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <h3 class="h6 fw-bold mb-1">Ordens de serviÃ§o</h3>
+                        <p class="text-muted mb-0" style="font-size: 0.9rem;">Acompanhe o andamento da OS da entrada Ã  entrega.</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h3 class="h6 fw-bold mb-1">Clientes e veÃ­culos</h3>
+                        <p class="text-muted mb-0" style="font-size: 0.9rem;">Cadastro PF/PJ, histÃ³rico e contatos da oficina.</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h3 class="h6 fw-bold mb-1">OrÃ§amentos</h3>
+                        <p class="text-muted mb-0" style="font-size: 0.9rem;">Itens, aprovaÃ§Ã£o e comunicaÃ§Ã£o com o cliente.</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h3 class="h6 fw-bold mb-1">Pagamentos</h3>
+                        <p class="text-muted mb-0" style="font-size: 0.9rem;">Registro operacional de Pix, dinheiro e cartÃ£o (sem NF-e).</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h2 class="h4 fw-bold mb-3">Identidade</h2>
+                <table class="table table-sm mb-0">
+                    <tbody>
+                        <tr>
+                            <th scope="row" class="text-muted" style="width: 40%;">Produto</th>
+                            <td>AutoBox 11</td>
+                        </tr>
+                        <tr>
+                            <th scope="row" class="text-muted">Idioma</th>
+                            <td>PortuguÃªs (Brasil)</td>
+                        </tr>
+                        <tr>
+                            <th scope="row" class="text-muted">Fuso</th>
+                            <td>America/Sao_Paulo</td>
+                        </tr>
+                        <tr>
+                            <th scope="row" class="text-muted">Moeda</th>
+                            <td class="tabular-nums">R$</td>
+                        </tr>
+                        <tr>
+                            <th scope="row" class="text-muted">Telefone / WhatsApp</th>
+                            <td>ConfiguraÃ§Ã£o pendente</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

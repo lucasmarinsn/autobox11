@@ -1,0 +1,110 @@
+﻿{% extends "base/layout.html" %}
+
+{% block title %}Novo orÃ§amento - AutoBox 11{% endblock %}
+
+{% block breadcrumb_items %}
+    <li class="breadcrumb-item"><a href="{{ url_for('main.dashboard') }}">Painel</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('estimates.list_estimates') }}">OrÃ§amentos</a></li>
+    <li class="breadcrumb-item active">Novo</li>
+{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="h3 fw-bold mb-1">Novo orÃ§amento</h1>
+    <p class="text-muted mb-0">Informe reclamaÃ§Ã£o, diagnÃ³stico e itens de peÃ§a ou mÃ£o de obra.</p>
+</div>
+
+<form method="post" action="{{ url_for('estimates.create_estimate') }}" class="card">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label" for="customer_id">Cliente</label>
+                <select class="form-select" id="customer_id" name="customer_id" required>
+                    <option value="">Selecioneâ€¦</option>
+                    {% for c in customers %}
+                    <option value="{{ c.customer_id }}" {% if selected_customer_id == c.customer_id %}selected{% endif %}>
+                        {{ c.full_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="vehicle_id">VeÃ­culo</label>
+                <select class="form-select" id="vehicle_id" name="vehicle_id" required>
+                    <option value="">Selecioneâ€¦</option>
+                    {% for v in vehicles %}
+                    <option value="{{ v.vehicle_id }}" {% if selected_vehicle_id == v.vehicle_id %}selected{% endif %}>
+                        {{ v.display_label() }}
+                    </option>
+                    {% endfor %}
+                </select>
+                {% if not vehicles and selected_customer_id %}
+                <div class="form-hint">Cadastre um veÃ­culo para este cliente antes de orÃ§ar.</div>
+                {% endif %}
+            </div>
+            <div class="col-12">
+                <label class="form-label" for="complaint">ReclamaÃ§Ã£o</label>
+                <textarea class="form-control" id="complaint" name="complaint" rows="2" required></textarea>
+            </div>
+            <div class="col-12">
+                <label class="form-label" for="diagnosis">DiagnÃ³stico</label>
+                <textarea class="form-control" id="diagnosis" name="diagnosis" rows="2"></textarea>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="valid_days">Validade (dias)</label>
+                <input class="form-control" type="number" id="valid_days" name="valid_days" value="7" min="1" max="90">
+            </div>
+        </div>
+
+        <hr class="my-4">
+        <h2 class="h4">Itens</h2>
+        <div class="table-responsive">
+            <table class="table" id="items-table">
+                <thead>
+                    <tr>
+                        <th>Tipo</th>
+                        <th>DescriÃ§Ã£o</th>
+                        <th>Qtd</th>
+                        <th>PreÃ§o unit.</th>
+                        <th>Desconto</th>
+                        <th>Custo est.</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <select class="form-select" name="item_type">
+                                <option value="labor">MÃ£o de obra</option>
+                                <option value="part">PeÃ§a</option>
+                            </select>
+                        </td>
+                        <td><input class="form-control" name="item_description" required></td>
+                        <td><input class="form-control" name="item_quantity" value="1"></td>
+                        <td><input class="form-control" name="item_unit_price" placeholder="0,00" required></td>
+                        <td><input class="form-control" name="item_discount" value="0"></td>
+                        <td><input class="form-control" name="item_estimated_cost" placeholder="0,00"></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <select class="form-select" name="item_type">
+                                <option value="part">PeÃ§a</option>
+                                <option value="labor">MÃ£o de obra</option>
+                            </select>
+                        </td>
+                        <td><input class="form-control" name="item_description"></td>
+                        <td><input class="form-control" name="item_quantity" value="1"></td>
+                        <td><input class="form-control" name="item_unit_price" placeholder="0,00"></td>
+                        <td><input class="form-control" name="item_discount" value="0"></td>
+                        <td><input class="form-control" name="item_estimated_cost" placeholder="0,00"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="card-footer d-flex justify-content-between">
+        <a href="{{ url_for('estimates.list_estimates') }}" class="btn btn-outline-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-accent">Salvar orÃ§amento</button>
+    </div>
+</form>
+{% endblock %}

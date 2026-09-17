@@ -1,0 +1,56 @@
+﻿{% extends "base/layout.html" %}
+
+{% block title %}OrÃ§amentos - AutoBox 11{% endblock %}
+
+{% block breadcrumb_items %}
+    <li class="breadcrumb-item"><a href="{{ url_for('main.dashboard') }}">Painel</a></li>
+    <li class="breadcrumb-item active">OrÃ§amentos</li>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">OrÃ§amentos</h1>
+        <p class="text-muted mb-0">Crie, envie e acompanhe aprovaÃ§Ãµes do cliente.</p>
+    </div>
+    <a href="{{ url_for('estimates.new_estimate') }}" class="btn btn-accent">
+        <i class="ti ti-plus me-2"></i>Novo orÃ§amento
+    </a>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-vcenter card-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Cliente / veÃ­culo</th>
+                    <th>Status</th>
+                    <th class="text-end">Total</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for estimate in estimates %}
+                <tr>
+                    <td>{{ estimate.estimate_id }}</td>
+                    <td>
+                        <div class="fw-semibold">{{ estimate.customer.full_name if estimate.customer else 'â€”' }}</div>
+                        <div class="text-muted small">{{ estimate.vehicle.display_label() if estimate.vehicle else '' }}</div>
+                    </td>
+                    <td>{{ estimate.status_label }}</td>
+                    <td class="text-end tabular-nums">R$ {{ "%.2f"|format(estimate.total_amount|float) }}</td>
+                    <td class="text-end">
+                        <a href="{{ url_for('estimates.estimate_detail', estimate_id=estimate.estimate_id) }}" class="btn btn-sm btn-outline-primary">Abrir</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted py-4">Nenhum orÃ§amento cadastrado.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

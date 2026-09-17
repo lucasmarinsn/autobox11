@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="AutoBox 11">
+  <rect width="64" height="64" rx="12" fill="#82C2D1"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(4 2) scale(0.11)">
+    <path d="M118 340 L196 140 L250 140"/>
+    <path d="M160 278 H236"/>
+    <path d="M250 140 V340"/>
+    <path d="M250 140 H310 C372 140 392 176 392 208 C392 236 376 258 336 266"/>
+    <path d="M250 266 H330 C388 266 404 298 404 322 C404 352 380 370 330 370 H250"/>
+    <circle cx="168" cy="392" r="22" stroke-width="12"/>
+    <path d="M300 392 A28 28 0 1 0 356 392" stroke-width="14"/>
+  </g>
+</svg>
