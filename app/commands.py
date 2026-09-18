@@ -396,7 +396,68 @@ def seed_demo() -> None:
     )
 
 
+@click.command("create-admin")
+@click.argument("username", default="admin")
+@click.argument("password", default="admin12345678")
+@with_appcontext
+def create_admin(username: str, password: str) -> None:
+    """Crie um administrador rápido (dev/demo). Uso: flask create-admin [user] [pass]"""
+    email = f"{username}@autobox11.local"
+
+    tenant = Tenant.find_by_slug("autobox-11")
+    if tenant is None:
+        tenant = Tenant(
+            name="AutoBox 11",
+            slug="autobox-11",
+            business_type=Tenant.TYPE_AUTO_REPAIR,
+            status=Tenant.STATUS_ACTIVE,
+        )
+        db.session.add(tenant)
+        db.session.flush()
+
+    user = db.session.execute(
+        db.select(User).where(User.username == username)
+    ).scalar_one_or_none()
+
+    if user is None:
+        user = User(
+            username=username,
+            email=email,
+            is_active=True,
+            email_verified=True,
+        )
+        db.session.add(user)
+        db.session.flush()
+    else:
+        user.email = email
+        user.is_active = True
+
+    user.set_password(password)
+
+    membership = db.session.execute(
+        db.select(TenantMembership).where(
+            TenantMembership.user_id == user.user_id,
+            TenantMembership.tenant_id == tenant.tenant_id,
+        )
+    ).scalar_one_or_none()
+
+    if membership is None:
+        membership = TenantMembership(
+            user_id=user.user_id,
+            tenant_id=tenant.tenant_id,
+        )
+        db.session.add(membership)
+
+    membership.role = TenantMembership.ROLE_ADMIN
+    membership.status = TenantMembership.STATUS_ACTIVE
+    membership.is_default = True
+
+    db.session.commit()
+    click.echo(f"Admin criado: {username} / {password} (tenant: {tenant.slug})")
+
+
 def register_commands(app) -> None:
     """Registre os comandos CLI da aplicação."""
     app.cli.add_command(seed_admin)
     app.cli.add_command(seed_demo)
+    app.cli.add_command(create_admin)
