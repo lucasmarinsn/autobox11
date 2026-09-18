@@ -12,6 +12,7 @@ from app.models.work_order import (
     WorkOrderStatusHistory,
     WorkOrderChecklist,
 )
+from app.models.inspection import VehicleInspection, InspectionPhoto
 from app.models.payment import Payment, Receipt
 from app.models.job import Job, JobService, JobPart
 from app.models.service import Service
@@ -33,6 +34,8 @@ __all__ = [
     'WorkOrderItem',
     'WorkOrderStatusHistory',
     'WorkOrderChecklist',
+    'VehicleInspection',
+    'InspectionPhoto',
     'Payment',
     'Receipt',
     'Job',

@@ -1,0 +1,310 @@
+{% extends "base/layout.html" %}
+
+{% block title %}Vistoria #{{ inspection.inspection_id }} - AutoBox 11{% endblock %}
+
+{% block extra_css %}
+<style>
+    .car-diagram { position: relative; width: 100%; max-width: 400px; margin: 0 auto; }
+    .car-diagram svg { width: 100%; height: auto; }
+    .damage-zone { fill: rgba(0,0,0,0.05); stroke: #ccc; stroke-width: 1; }
+    .damage-zone.has-damage { fill: rgba(220, 53, 69, 0.3); stroke: #dc3545; stroke-width: 2; }
+    .fuel-badge { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.35rem 0.75rem; border-radius: 20px; background: rgba(var(--bs-info-rgb), 0.1); color: var(--bs-info); font-weight: 600; }
+    .check-item { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 0; }
+    .check-item .icon-ok { color: var(--bs-success); }
+    .check-item .icon-missing { color: var(--bs-danger); }
+    .photo-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.75rem; }
+    .photo-gallery img { width: 100%; height: 150px; object-fit: cover; border-radius: 8px; border: 2px solid var(--bs-border-color); cursor: pointer; transition: transform 0.2s; }
+    .photo-gallery img:hover { transform: scale(1.05); }
+    .info-label { font-size: 0.8rem; color: var(--bs-gray-600); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+    .info-value { font-size: 1rem; font-weight: 600; color: var(--bs-gray-900); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 fw-bold text-gray-900 mb-2 d-flex align-items-center gap-2">
+            <i class="ti ti-clipboard-check text-primary"></i>
+            Vistoria #{{ inspection.inspection_id }}
+        </h1>
+        <p class="text-muted mb-0">
+            {% if vehicle %}{{ vehicle.plate }} — {{ vehicle.make }} {{ vehicle.model }}{% endif %}
+            &middot; {{ inspection.created_at.strftime('%d/%m/%Y às %H:%M') if inspection.created_at else '' }}
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('inspection.edit_inspection', inspection_id=inspection.inspection_id) }}"
+           class="btn btn-outline-primary">
+            <i class="ti ti-pencil me-2"></i>Editar
+        </a>
+        <a href="{{ url_for('inspection.list_inspections') }}" class="btn btn-outline-secondary">
+            <i class="ti ti-arrow-left me-2"></i>Voltar
+        </a>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Left: Vehicle Data -->
+    <div class="col-lg-7">
+        <!-- Vehicle Info -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h3 class="card-title"><i class="ti ti-car me-2"></i>Dados do Veículo</h3>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-sm-4">
+                        <div class="info-label">Quilometragem</div>
+                        <div class="info-value">{{ inspection.current_km }} km</div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="info-label">Combustível</div>
+                        <div class="fuel-badge">
+                            <i class="ti ti-gas-station"></i>
+                            {{ inspection.fuel_label }}
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="info-label">Inspectado por</div>
+                        <div class="info-value">{{ inspection.inspector.first_name if inspection.inspector else 'N/A' }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Safety Items -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h3 class="card-title"><i class="ti ti-shield-check me-2"></i>Itens de Segurança</h3>
+            </div>
+            <div class="card-body">
+                <div class="row g-2">
+                    <div class="col-sm-6 col-md-3">
+                        <div class="check-item">
+                            {% if inspection.has_spare_tire %}
+                            <i class="ti ti-circle-check icon-ok fs-4"></i>
+                            {% else %}
+                            <i class="ti ti-circle-x icon-missing fs-4"></i>
+                            {% endif %}
+                            <span>Estepe</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-md-3">
+                        <div class="check-item">
+                            {% if inspection.has_jack %}
+                            <i class="ti ti-circle-check icon-ok fs-4"></i>
+                            {% else %}
+                            <i class="ti ti-circle-x icon-missing fs-4"></i>
+                            {% endif %}
+                            <span>Macaco</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-md-3">
+                        <div class="check-item">
+                            {% if inspection.has_wheel_wrench %}
+                            <i class="ti ti-circle-check icon-ok fs-4"></i>
+                            {% else %}
+                            <i class="ti ti-circle-x icon-missing fs-4"></i>
+                            {% endif %}
+                            <span>Chave de Roda</span>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-md-3">
+                        <div class="check-item">
+                            {% if inspection.has_triangle %}
+                            <i class="ti ti-circle-check icon-ok fs-4"></i>
+                            {% else %}
+                            <i class="ti ti-circle-x icon-missing fs-4"></i>
+                            {% endif %}
+                            <span>Triângulo</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Damage Diagram -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h3 class="card-title"><i class="ti ti-alert-triangle me-2"></i>Diagrama de Avarias</h3>
+            </div>
+            <div class="card-body">
+                {% set damages = inspection.damages_diagram | default('{}') %}
+                {% if damages and damages != '{}' %}
+                <div class="row g-3">
+                    <div class="col-md-7">
+                        <div class="car-diagram">
+                            <svg viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M50,150 L50,120 L80,90 L130,70 L170,60 L230,60 L270,70 L320,90 L350,120 L350,150 Z"
+                                      fill="none" stroke="#333" stroke-width="2" stroke-linejoin="round"/>
+                                <path d="M130,70 L140,40 L260,40 L270,70"
+                                      fill="none" stroke="#333" stroke-width="2" stroke-linejoin="round"/>
+                                <path d="M145,68 L150,45 L195,43 L195,68" fill="rgba(200,220,240,0.3)" stroke="#666" stroke-width="1"/>
+                                <path d="M200,68 L200,43 L255,45 L250,68" fill="rgba(200,220,240,0.3)" stroke="#666" stroke-width="1"/>
+                                <circle cx="100" cy="155" r="18" fill="none" stroke="#333" stroke-width="2"/>
+                                <circle cx="100" cy="155" r="8" fill="#666"/>
+                                <circle cx="300" cy="155" r="18" fill="none" stroke="#333" stroke-width="2"/>
+                                <circle cx="300" cy="155" r="8" fill="#666"/>
+                                <rect class="damage-zone" data-zone="front_bumper" x="35" y="120" width="25" height="30" rx="4"/>
+                                <rect class="damage-zone" data-zone="hood" x="50" y="85" width="70" height="35" rx="4"/>
+                                <rect class="damage-zone" data-zone="front_left_fender" x="55" y="120" width="45" height="30" rx="4"/>
+                                <rect class="damage-zone" data-zone="front_door_left" x="105" y="70" width="45" height="75" rx="4"/>
+                                <rect class="damage-zone" data-zone="rear_door_left" x="155" y="70" width="45" height="75" rx="4"/>
+                                <rect class="damage-zone" data-zone="roof" x="140" y="35" width="120" height="28" rx="4"/>
+                                <rect class="damage-zone" data-zone="rear_left_fender" x="205" y="120" width="45" height="30" rx="4"/>
+                                <rect class="damage-zone" data-zone="trunk" x="280" y="85" width="65" height="35" rx="4"/>
+                                <rect class="damage-zone" data-zone="rear_bumper" x="340" y="120" width="25" height="30" rx="4"/>
+                                <rect class="damage-zone" data-zone="front_right_fender" x="300" y="120" width="40" height="30" rx="4"/>
+                                <rect class="damage-zone" data-zone="front_door_right" x="250" y="70" width="45" height="75" rx="4"/>
+                                <rect class="damage-zone" data-zone="rear_door_right" x="200" y="70" width="45" height="75" rx="4"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="col-md-5">
+                        <div class="mb-2 fw-semibold">Avarias registradas:</div>
+                        <div id="damageEntries"></div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="text-center py-3">
+                    <i class="ti ti-circle-check text-success fs-1"></i>
+                    <p class="mt-2 mb-0 fw-semibold text-success">Nenhuma avaria registrada</p>
+                    <small class="text-muted">O veículo foi vistoriado sem danos.</small>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Notes -->
+        {% if inspection.belongings_left_in_car or inspection.notes %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <h3 class="card-title"><i class="ti ti-note me-2"></i>Observações</h3>
+            </div>
+            <div class="card-body">
+                {% if inspection.belongings_left_in_car %}
+                <div class="mb-2">
+                    <div class="info-label">Objetos no veículo</div>
+                    <div>{{ inspection.belongings_left_in_car }}</div>
+                </div>
+                {% endif %}
+                {% if inspection.notes %}
+                <div>
+                    <div class="info-label">Observações</div>
+                    <div>{{ inspection.notes }}</div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Right: Photos -->
+    <div class="col-lg-5">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h3 class="card-title"><i class="ti ti-photo me-2"></i>Fotos ({{ inspection.photos|length }})</h3>
+            </div>
+            <div class="card-body">
+                {% if inspection.photos %}
+                <div class="photo-gallery">
+                    {% for photo in inspection.photos %}
+                    <a href="{{ url_for('static', filename='uploads/inspections/' + photo.filename) }}"
+                       target="_blank" title="{{ photo.original_filename or 'Foto' }}">
+                        <img src="{{ url_for('static', filename='uploads/inspections/' + photo.filename) }}"
+                             alt="{{ photo.caption or 'Foto da vistoria' }}">
+                    </a>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-3">
+                    <i class="ti ti-photo-off text-muted fs-1"></i>
+                    <p class="mt-2 mb-0 text-muted">Nenhuma foto anexada</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="card">
+            <div class="card-body d-grid gap-2">
+                <a href="{{ url_for('inspection.edit_inspection', inspection_id=inspection.inspection_id) }}"
+                   class="btn btn-primary">
+                    <i class="ti ti-pencil me-2"></i>Editar Vistoria
+                </a>
+                <form method="POST" action="{{ url_for('inspection.delete_inspection', inspection_id=inspection.inspection_id) }}"
+                      onsubmit="return confirm('Deseja realmente excluir esta vistoria? Esta ação não pode ser desfeita.')">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-outline-danger w-100">
+                        <i class="ti ti-trash me-2"></i>Excluir Vistoria
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Lightbox Modal -->
+<div class="modal fade" id="photoModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content bg-dark">
+            <div class="modal-body p-0 text-center">
+                <img id="modalPhoto" src="" class="img-fluid" style="max-height: 85vh;">
+            </div>
+            <div class="modal-footer border-0 justify-content-center">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Parse damages from inspection data
+    const damagesStr = '{{ inspection.damages_diagram | default("{}") | e }}';
+    let damages = {};
+    try { damages = JSON.parse(damagesStr); } catch(e) {}
+
+    // Mark damaged zones on diagram
+    Object.keys(damages).forEach(zone => {
+        const el = document.querySelector(`.damage-zone[data-zone="${zone}"]`);
+        if (el) el.classList.add('has-damage');
+    });
+
+    // Render damage list
+    const container = document.getElementById('damageEntries');
+    if (container && Object.keys(damages).length > 0) {
+        const typeLabels = { scratch: 'Risco', dent: 'Amassado', crack: 'Trinca' };
+        const severityColors = { scratch: '#ffc107', dent: '#dc3545', crack: '#6f42c1' };
+        const zoneLabels = {
+            front_bumper: 'Para-choque Dianteiro', hood: 'Capô',
+            front_left_fender: 'Para-lamas Esq. Dianteiro', front_door_left: 'Porta Dianteira Esq.',
+            rear_door_left: 'Porta Traseira Esq.', roof: 'Teto',
+            rear_left_fender: 'Para-lamas Esq. Traseiro', trunk: 'Porta-malas',
+            rear_bumper: 'Para-choque Traseiro', front_right_fender: 'Para-lamas Dir. Dianteiro',
+            front_door_right: 'Porta Dianteira Dir.', rear_door_right: 'Porta Traseira Dir.'
+        };
+        Object.entries(damages).forEach(([zone, data]) => {
+            const div = document.createElement('div');
+            div.className = 'd-flex align-items-center gap-2 mb-2 p-2 border rounded';
+            div.innerHTML = `
+                <span style="width:10px;height:10px;border-radius:50%;background:${severityColors[data.type] || '#ccc'}"></span>
+                <span class="small"><strong>${typeLabels[data.type] || data.type}</strong> — ${zoneLabels[zone] || zone}${data.description ? ' (' + data.description + ')' : ''}</span>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    // Photo lightbox
+    document.querySelectorAll('.photo-gallery img').forEach(img => {
+        img.addEventListener('click', function(e) {
+            e.preventDefault();
+            document.getElementById('modalPhoto').src = this.src;
+            new bootstrap.Modal(document.getElementById('photoModal')).show();
+        });
+    });
+});
+</script>
+{% endblock %}

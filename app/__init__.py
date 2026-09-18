@@ -211,6 +211,15 @@ def register_blueprints(app):
     except ImportError:
         pass
 
+    # Register inspection blueprint
+    try:
+        from app.views.inspection import inspection_bp
+        app.register_blueprint(inspection_bp, url_prefix='/technician')
+        app.register_blueprint(inspection_bp, url_prefix='/org/<tenant_slug>/technician',
+                              name='tenant_inspection')
+    except ImportError:
+        pass
+
 
 def register_error_handlers(app):
     """Register error handlers"""

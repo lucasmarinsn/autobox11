@@ -1,0 +1,417 @@
+{% extends "base/layout.html" %}
+
+{% block title %}Editar Vistoria #{{ inspection.inspection_id }} - AutoBox 11{% endblock %}
+
+{% block extra_css %}
+<style>
+    .car-diagram { position: relative; width: 100%; max-width: 400px; margin: 0 auto; }
+    .car-diagram svg { width: 100%; height: auto; }
+    .damage-zone { cursor: pointer; fill: rgba(0,0,0,0.05); stroke: #ccc; stroke-width: 1; transition: fill 0.2s; }
+    .damage-zone:hover { fill: rgba(232, 93, 4, 0.15); stroke: var(--bs-primary); }
+    .damage-zone.has-damage { fill: rgba(220, 53, 69, 0.3); stroke: #dc3545; stroke-width: 2; }
+    .fuel-options { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .fuel-option { flex: 1; min-width: 60px; text-align: center; padding: 0.5rem 0.25rem; border: 2px solid var(--bs-border-color); border-radius: 8px; cursor: pointer; transition: all 0.2s; }
+    .fuel-option:hover { border-color: var(--bs-primary); }
+    .fuel-option.active { border-color: var(--bs-primary); background: rgba(var(--bs-primary-rgb), 0.1); }
+    .fuel-option input { display: none; }
+    .checklist-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem; border: 1px solid var(--bs-border-color); border-radius: 8px; margin-bottom: 0.5rem; transition: all 0.2s; }
+    .checklist-item:has(input:checked) { border-color: var(--bs-success); background: rgba(var(--bs-success-rgb), 0.05); }
+    .checklist-item input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--bs-success); }
+    .checklist-item label { margin: 0; cursor: pointer; font-weight: 500; }
+    .photo-upload-area { border: 2px dashed var(--bs-border-color); border-radius: 12px; padding: 2rem; text-align: center; cursor: pointer; transition: all 0.2s; }
+    .photo-upload-area:hover { border-color: var(--bs-primary); background: rgba(var(--bs-primary-rgb), 0.05); }
+    .photo-upload-area.dragover { border-color: var(--bs-primary); background: rgba(var(--bs-primary-rgb), 0.1); }
+    .photo-preview { position: relative; display: inline-block; margin: 0.5rem; }
+    .photo-preview img { width: 100px; height: 100px; object-fit: cover; border-radius: 8px; border: 2px solid var(--bs-border-color); }
+    .photo-preview .remove-photo { position: absolute; top: -8px; right: -8px; background: #dc3545; color: white; border: none; border-radius: 50%; width: 24px; height: 24px; cursor: pointer; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+    .existing-photo { position: relative; display: inline-block; margin: 0.5rem; }
+    .existing-photo img { width: 100px; height: 100px; object-fit: cover; border-radius: 8px; border: 2px solid var(--bs-border-color); }
+    .existing-photo .remove-existing { position: absolute; top: -8px; right: -8px; background: #dc3545; color: white; border: none; border-radius: 50%; width: 24px; height: 24px; cursor: pointer; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+    .damage-list { max-height: 200px; overflow-y: auto; }
+    .damage-entry { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem; border: 1px solid var(--bs-border-color); border-radius: 6px; margin-bottom: 0.25rem; }
+    .damage-entry .severity { width: 8px; height: 8px; border-radius: 50%; }
+    .damage-entry .severity.scratch { background: #ffc107; }
+    .damage-entry .severity.dent { background: #dc3545; }
+    .damage-entry .severity.crack { background: #6f42c1; }
+    @media (max-width: 576px) {
+        .fuel-option { min-width: 50px; padding: 0.4rem 0.2rem; }
+        .fuel-option small { font-size: 0.7rem; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 fw-bold text-gray-900 mb-2 d-flex align-items-center gap-2">
+            <i class="ti ti-pencil text-primary"></i>
+            Editar Vistoria #{{ inspection.inspection_id }}
+        </h1>
+        <p class="text-muted mb-0">
+            {% if vehicle %}{{ vehicle.plate }} — {{ vehicle.make }} {{ vehicle.model }}{% endif %}
+        </p>
+    </div>
+    <a href="{{ url_for('inspection.view_inspection', inspection_id=inspection.inspection_id) }}"
+       class="btn btn-outline-secondary">
+        <i class="ti ti-arrow-left me-2"></i>Voltar
+    </a>
+</div>
+
+<form method="POST" enctype="multipart/form-data" id="inspectionForm">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="damages_diagram" id="damages_diagram"
+           value='{{ inspection.damages_diagram or "{}" }}'>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <!-- Vehicle Status -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h3 class="card-title"><i class="ti ti-dashboard me-2"></i>Estado do Veículo</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Quilometragem Atual (KM) *</label>
+                            <input type="number" name="current_km" class="form-control" required
+                                   min="0" value="{{ inspection.current_km }}" id="currentKm">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Nível de Combustível *</label>
+                            <div class="fuel-options" id="fuelOptions">
+                                {% for level in fuel_levels %}
+                                <label class="fuel-option {% if level == inspection.fuel_level %}active{% endif %}">
+                                    <input type="radio" name="fuel_level" value="{{ level }}"
+                                           {% if level == inspection.fuel_level %}checked{% endif %}>
+                                    <i class="ti ti-gas-station d-block mb-1"></i>
+                                    <small>{{ fuel_labels[level] }}</small>
+                                </label>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-3">
+                        <label class="form-label">Itens de Segurança</label>
+                        <div class="row g-2">
+                            <div class="col-sm-6 col-md-3">
+                                <div class="checklist-item">
+                                    <input type="checkbox" id="has_spare_tire" name="has_spare_tire"
+                                           {% if inspection.has_spare_tire %}checked{% endif %}>
+                                    <label for="has_spare_tire">
+                                        <i class="ti ti-circle-dotted text-warning me-1"></i>Estepe
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-sm-6 col-md-3">
+                                <div class="checklist-item">
+                                    <input type="checkbox" id="has_jack" name="has_jack"
+                                           {% if inspection.has_jack %}checked{% endif %}>
+                                    <label for="has_jack">
+                                        <i class="ti ti-tools text-info me-1"></i>Macaco
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-sm-6 col-md-3">
+                                <div class="checklist-item">
+                                    <input type="checkbox" id="has_wheel_wrench" name="has_wheel_wrench"
+                                           {% if inspection.has_wheel_wrench %}checked{% endif %}>
+                                    <label for="has_wheel_wrench">
+                                        <i class="ti ti-settings text-secondary me-1"></i>Chave de Roda
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-sm-6 col-md-3">
+                                <div class="checklist-item">
+                                    <input type="checkbox" id="has_triangle" name="has_triangle"
+                                           {% if inspection.has_triangle %}checked{% endif %}>
+                                    <label for="has_triangle">
+                                        <i class="ti ti-triangle text-danger me-1"></i>Triângulo
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Damage Diagram -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h3 class="card-title"><i class="ti ti-alert-triangle me-2"></i>Diagrama de Avarias</h3>
+                    <div class="card-actions">
+                        <button type="button" class="btn btn-sm btn-outline-danger" id="clearDamages">
+                            <i class="ti ti-trash me-1"></i>Limpar
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-3 small">Clique nas zonas do veículo para marcar/desmarcar avarias.</p>
+                    <div class="row g-3">
+                        <div class="col-md-7">
+                            <div class="car-diagram" id="carDiagram">
+                                <svg viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M50,150 L50,120 L80,90 L130,70 L170,60 L230,60 L270,70 L320,90 L350,120 L350,150 Z"
+                                          fill="none" stroke="#333" stroke-width="2" stroke-linejoin="round"/>
+                                    <path d="M130,70 L140,40 L260,40 L270,70"
+                                          fill="none" stroke="#333" stroke-width="2" stroke-linejoin="round"/>
+                                    <path d="M145,68 L150,45 L195,43 L195,68" fill="rgba(200,220,240,0.3)" stroke="#666" stroke-width="1"/>
+                                    <path d="M200,68 L200,43 L255,45 L250,68" fill="rgba(200,220,240,0.3)" stroke="#666" stroke-width="1"/>
+                                    <circle cx="100" cy="155" r="18" fill="none" stroke="#333" stroke-width="2"/>
+                                    <circle cx="100" cy="155" r="8" fill="#666"/>
+                                    <circle cx="300" cy="155" r="18" fill="none" stroke="#333" stroke-width="2"/>
+                                    <circle cx="300" cy="155" r="8" fill="#666"/>
+                                    <rect class="damage-zone" data-zone="front_bumper" x="35" y="120" width="25" height="30" rx="4"/>
+                                    <rect class="damage-zone" data-zone="hood" x="50" y="85" width="70" height="35" rx="4"/>
+                                    <rect class="damage-zone" data-zone="front_left_fender" x="55" y="120" width="45" height="30" rx="4"/>
+                                    <rect class="damage-zone" data-zone="front_door_left" x="105" y="70" width="45" height="75" rx="4"/>
+                                    <rect class="damage-zone" data-zone="rear_door_left" x="155" y="70" width="45" height="75" rx="4"/>
+                                    <rect class="damage-zone" data-zone="roof" x="140" y="35" width="120" height="28" rx="4"/>
+                                    <rect class="damage-zone" data-zone="rear_left_fender" x="205" y="120" width="45" height="30" rx="4"/>
+                                    <rect class="damage-zone" data-zone="trunk" x="280" y="85" width="65" height="35" rx="4"/>
+                                    <rect class="damage-zone" data-zone="rear_bumper" x="340" y="120" width="25" height="30" rx="4"/>
+                                    <rect class="damage-zone" data-zone="front_right_fender" x="300" y="120" width="40" height="30" rx="4"/>
+                                    <rect class="damage-zone" data-zone="front_door_right" x="250" y="70" width="45" height="75" rx="4"/>
+                                    <rect class="damage-zone" data-zone="rear_door_right" x="200" y="70" width="45" height="75" rx="4"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label">Tipo de Avaria</label>
+                            <select class="form-select mb-2" id="damageType">
+                                <option value="scratch">Risco</option>
+                                <option value="dent">Amassado</option>
+                                <option value="crack">Trinca/Rachadura</option>
+                            </select>
+                            <label class="form-label">Descrição (opcional)</label>
+                            <input type="text" class="form-control mb-3" id="damageDescription"
+                                   placeholder="Ex: arranhão profundo na porta">
+                            <div class="d-flex gap-2 mb-3">
+                                <button type="button" class="btn btn-sm btn-outline-danger" id="removeLastDamage">
+                                    <i class="ti ti-arrow-back-up me-1"></i>Desfazer último
+                                </button>
+                            </div>
+                            <label class="form-label">Avarias Registradas</label>
+                            <div class="damage-list" id="damageList">
+                                <p class="text-muted small" id="noDamagesMsg">Nenhuma avaria registrada.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notes -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h3 class="card-title"><i class="ti ti-note me-2"></i>Observações</h3>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Objetos deixados no veículo</label>
+                        <input type="text" name="belongings_left_in_car" class="form-control"
+                               value="{{ inspection.belongings_left_in_car or '' }}"
+                               placeholder="Ex: celular no porta-luvas, óculos no banco">
+                    </div>
+                    <div>
+                        <label class="form-label">Observações gerais</label>
+                        <textarea name="notes" class="form-control" rows="3"
+                                  placeholder="Informações adicionais...">{{ inspection.notes or '' }}</textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <!-- Existing Photos -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h3 class="card-title"><i class="ti ti-photo me-2"></i>Fotos Existentes ({{ inspection.photos|length }})</h3>
+                </div>
+                <div class="card-body">
+                    {% if inspection.photos %}
+                    <div id="existingPhotos">
+                        {% for photo in inspection.photos %}
+                        <div class="existing-photo" id="existing_photo_{{ photo.photo_id }}">
+                            <img src="{{ url_for('static', filename='uploads/inspections/' + photo.filename) }}"
+                                 alt="{{ photo.original_filename or 'Foto' }}">
+                            <form method="POST"
+                                  action="{{ url_for('inspection.delete_photo', inspection_id=inspection.inspection_id, photo_id=photo.photo_id) }}"
+                                  style="display: inline;"
+                                  onsubmit="return confirm('Excluir esta foto?')">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="remove-existing" title="Excluir foto">
+                                    <i class="ti ti-x"></i>
+                                </button>
+                            </form>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center">Nenhuma foto anexada.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- New Photos Upload -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h3 class="card-title"><i class="ti ti-upload me-2"></i>Adicionar Novas Fotos</h3>
+                </div>
+                <div class="card-body">
+                    <div class="photo-upload-area" id="photoUploadArea">
+                        <i class="ti ti-camera text-muted" style="font-size: 2rem;"></i>
+                        <p class="mb-1 mt-2">Arraste fotos ou clique para selecionar</p>
+                        <small class="text-muted">JPG, PNG, WebP — Máx. 5MB cada</small>
+                        <input type="file" name="photos" id="photoInput" multiple
+                               accept="image/*" style="display: none;">
+                    </div>
+                    <div id="photoPreviewContainer" class="mt-3"></div>
+                </div>
+            </div>
+
+            <!-- Submit -->
+            <div class="card">
+                <div class="card-body d-grid gap-2">
+                    <button type="submit" class="btn btn-accent btn-lg">
+                        <i class="ti ti-check me-2"></i>Salvar Alterações
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // ---- Fuel level selection ----
+    document.querySelectorAll('.fuel-option').forEach(opt => {
+        opt.addEventListener('click', () => {
+            document.querySelectorAll('.fuel-option').forEach(o => o.classList.remove('active'));
+            opt.classList.add('active');
+        });
+    });
+
+    // ---- Damage tracking ----
+    const damagesInput = document.getElementById('damages_diagram');
+    let damages = {};
+    try { damages = JSON.parse(damagesInput.value || '{}'); } catch(e) { damages = {}; }
+    const damageList = document.getElementById('damageList');
+    const noDamagesMsg = document.getElementById('noDamagesMsg');
+    const severityColors = { scratch: '#ffc107', dent: '#dc3545', crack: '#6f42c1' };
+    const typeLabels = { scratch: 'Risco', dent: 'Amassado', crack: 'Trinca' };
+    const zoneLabels = {
+        front_bumper: 'Para-choque Dianteiro', hood: 'Capô',
+        front_left_fender: 'Para-lamas Esq. Dianteiro', front_door_left: 'Porta Dianteira Esq.',
+        rear_door_left: 'Porta Traseira Esq.', roof: 'Teto',
+        rear_left_fender: 'Para-lamas Esq. Traseiro', trunk: 'Porta-malas',
+        rear_bumper: 'Para-choque Traseiro', front_right_fender: 'Para-lamas Dir. Dianteiro',
+        front_door_right: 'Porta Dianteira Dir.', rear_door_right: 'Porta Traseira Dir.'
+    };
+
+    // Mark existing damages on diagram
+    Object.keys(damages).forEach(zone => {
+        const el = document.querySelector(`.damage-zone[data-zone="${zone}"]`);
+        if (el) el.classList.add('has-damage');
+    });
+
+    function updateDamageInput() { damagesInput.value = JSON.stringify(damages); }
+
+    function renderDamageList() {
+        const keys = Object.keys(damages);
+        if (keys.length === 0) {
+            noDamagesMsg.style.display = '';
+            damageList.innerHTML = '';
+            damageList.appendChild(noDamagesMsg);
+            return;
+        }
+        noDamagesMsg.style.display = 'none';
+        damageList.innerHTML = '';
+        keys.forEach(zone => {
+            const d = damages[zone];
+            const div = document.createElement('div');
+            div.className = 'damage-entry';
+            div.innerHTML = `
+                <span class="severity ${d.type}"></span>
+                <span class="flex-grow-1 small">${typeLabels[d.type]} — ${zoneLabels[zone] || zone}${d.description ? ' (' + d.description + ')' : ''}</span>
+                <button type="button" class="btn btn-sm btn-outline-danger py-0" onclick="removeDamage('${zone}')">
+                    <i class="ti ti-x"></i>
+                </button>
+            `;
+            damageList.appendChild(div);
+        });
+    }
+
+    window.removeDamage = function(zone) {
+        delete damages[zone];
+        const el = document.querySelector(`.damage-zone[data-zone="${zone}"]`);
+        if (el) el.classList.remove('has-damage');
+        updateDamageInput();
+        renderDamageList();
+    };
+
+    document.querySelectorAll('.damage-zone').forEach(zone => {
+        zone.addEventListener('click', () => {
+            const zoneName = zone.dataset.zone;
+            const type = document.getElementById('damageType').value;
+            const description = document.getElementById('damageDescription').value.trim();
+            if (damages[zoneName]) {
+                delete damages[zoneName];
+                zone.classList.remove('has-damage');
+            } else {
+                damages[zoneName] = { type, description };
+                zone.classList.add('has-damage');
+            }
+            updateDamageInput();
+            renderDamageList();
+        });
+    });
+
+    document.getElementById('clearDamages').addEventListener('click', () => {
+        Object.keys(damages).forEach(z => {
+            document.querySelector(`.damage-zone[data-zone="${z}"]`)?.classList.remove('has-damage');
+        });
+        Object.keys(damages).forEach(k => delete damages[k]);
+        updateDamageInput();
+        renderDamageList();
+    });
+
+    document.getElementById('removeLastDamage').addEventListener('click', () => {
+        const keys = Object.keys(damages);
+        if (keys.length > 0) removeDamage(keys[keys.length - 1]);
+    });
+
+    // ---- Photo upload preview ----
+    const photoUploadArea = document.getElementById('photoUploadArea');
+    const photoInput = document.getElementById('photoInput');
+    const previewContainer = document.getElementById('photoPreviewContainer');
+
+    photoUploadArea.addEventListener('click', () => photoInput.click());
+    photoUploadArea.addEventListener('dragover', e => { e.preventDefault(); photoUploadArea.classList.add('dragover'); });
+    photoUploadArea.addEventListener('dragleave', () => photoUploadArea.classList.remove('dragover'));
+    photoUploadArea.addEventListener('drop', e => {
+        e.preventDefault();
+        photoUploadArea.classList.remove('dragover');
+        handlePhotos(e.dataTransfer.files);
+    });
+    photoInput.addEventListener('change', () => handlePhotos(photoInput.files));
+
+    function handlePhotos(files) {
+        Array.from(files).forEach(file => {
+            if (!file.type.startsWith('image/')) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                const div = document.createElement('div');
+                div.className = 'photo-preview';
+                div.innerHTML = `<img src="${e.target.result}" alt="Preview"><button type="button" class="remove-photo" onclick="this.parentElement.remove()"><i class="ti ti-x"></i></button>`;
+                previewContainer.appendChild(div);
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    renderDamageList();
+});
+</script>
+{% endblock %}
