@@ -457,16 +457,16 @@ def validate_service_data(data: dict) -> ValidationResult:
     # Validate service name
     service_name = data.get('service_name', '')
     if not service_name or not service_name.strip():
-        result.add_error('service_name', 'Service name is required')
+        result.add_error('service_name', 'Nome do serviço é obrigatório')
     elif not validate_service_part_name(service_name):
-        result.add_error('service_name', 'Invalid service name format')
+        result.add_error('service_name', 'Formato de nome do serviço inválido')
 
     # Validate cost
     cost = data.get('cost')
     if cost is None:
-        result.add_error('cost', 'Cost is required')
+        result.add_error('cost', 'Custo é obrigatório')
     elif not validate_cost(cost):
-        result.add_error('cost', 'Cost must be a valid positive number')
+        result.add_error('cost', 'O custo deve ser um número positivo válido')
 
     return result
 
@@ -486,15 +486,15 @@ def validate_part_data(data: dict) -> ValidationResult:
     # Validate part name
     part_name = data.get('part_name', '')
     if not part_name or not part_name.strip():
-        result.add_error('part_name', 'Part name is required')
+        result.add_error('part_name', 'Nome da peça é obrigatório')
     elif not validate_service_part_name(part_name):
-        result.add_error('part_name', 'Invalid part name format')
+        result.add_error('part_name', 'Formato de nome da peça inválido')
 
     # Validate cost
     cost = data.get('cost')
     if cost is None:
-        result.add_error('cost', 'Cost is required')
+        result.add_error('cost', 'Custo é obrigatório')
     elif not validate_cost(cost):
-        result.add_error('cost', 'Cost must be a valid positive number')
+        result.add_error('cost', 'O custo deve ser um número positivo válido')
 
     return result

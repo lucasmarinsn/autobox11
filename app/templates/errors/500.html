@@ -1,6 +1,6 @@
 ﻿{% extends "base/layout.html" %}
 
-{% block title %}Erro do servidor â€” AutoBox 11{% endblock %}
+{% block title %}Erro do servidor — AutoBox 11{% endblock %}
 
 {% block content %}
 <div class="row justify-content-center">
@@ -9,15 +9,15 @@
             <div class="card-body p-5">
                 <div class="empty">
                     <div class="empty-icon"><i class="ti ti-alert-triangle text-danger" style="font-size: 4rem;" aria-hidden="true"></i></div>
-                    <p class="empty-title">500 â€” Erro interno</p>
+                    <p class="empty-title">500 — Erro interno</p>
                     <p class="empty-subtitle text-secondary">
-                        NÃ£o foi possÃ­vel concluir a operaÃ§Ã£o. Tente novamente em instantes.
+                        Não foi possível concluir a operação. Tente novamente em instantes.
                         Se o problema continuar, contate o administrador da oficina.
                     </p>
                     <div class="empty-action">
                         <div class="d-flex gap-3 justify-content-center flex-wrap">
                             <a href="{{ url_for('main.index') }}" class="btn btn-primary">
-                                <i class="ti ti-home me-2" aria-hidden="true"></i>InÃ­cio
+                                <i class="ti ti-home me-2" aria-hidden="true"></i>Início
                             </a>
                             <button type="button" onclick="window.location.reload()" class="btn btn-outline-primary">
                                 <i class="ti ti-refresh me-2" aria-hidden="true"></i>Recarregar

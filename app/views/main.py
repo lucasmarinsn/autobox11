@@ -54,7 +54,7 @@ def index():
         
     except Exception as e:
         logger.error(f"Home page loading failed: {e}")
-        flash('System temporarily unavailable, please try again later', 'error')
+        flash('Sistema temporariamente indisponível. Por favor, tente novamente mais tarde.', 'error')
         return render_template('index.html',
                              job_stats={},
                              billing_stats={},

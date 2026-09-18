@@ -21,12 +21,12 @@
         </h1>
         <p class="text-muted mb-0">
             Cliente #{{ customer.customer_id }}
-            Â· {% if customer.person_type == 'pj' %}Pessoa jurÃ­dica{% else %}Pessoa fÃ­sica{% endif %}
+            · {% if customer.person_type == 'pj' %}Pessoa jurídica{% else %}Pessoa física{% endif %}
         </p>
     </div>
     <div class="d-flex gap-2">
         <a href="{{ url_for('main.new_vehicle', customer_id=customer.customer_id) }}" class="btn btn-outline-primary">
-            <i class="ti ti-car me-2"></i>Novo veÃ­culo
+            <i class="ti ti-car me-2"></i>Novo veículo
         </a>
         <a href="{{ url_for('main.edit_customer', customer_id=customer.customer_id) }}" class="btn btn-accent">
             <i class="ti ti-pencil me-2"></i>Editar cliente
@@ -42,7 +42,7 @@
     <div class="col-md-3 col-sm-6 mb-3">
         <div class="card">
             <div class="card-body">
-                <div class="subheader">Ordens / serviÃ§os</div>
+                <div class="subheader">Ordens / serviços</div>
                 <div class="h1 mb-0">{{ stats.total_jobs|default(0) }}</div>
             </div>
         </div>
@@ -50,7 +50,7 @@
     <div class="col-md-3 col-sm-6 mb-3">
         <div class="card">
             <div class="card-body">
-                <div class="subheader">ConcluÃ­dos</div>
+                <div class="subheader">Concluídos</div>
                 <div class="h1 mb-0">{{ stats.completed_jobs|default(0) }}</div>
             </div>
         </div>
@@ -113,7 +113,7 @@
     <div class="col-lg-8 mb-4">
         <div class="card mb-4">
             <div class="card-header d-flex justify-content-between align-items-center">
-                <h3 class="card-title mb-0"><i class="ti ti-car me-1"></i>VeÃ­culos</h3>
+                <h3 class="card-title mb-0"><i class="ti ti-car me-1"></i>Veículos</h3>
                 <a href="{{ url_for('main.new_vehicle', customer_id=customer.customer_id) }}" class="btn btn-sm btn-outline-primary">
                     Adicionar
                 </a>
@@ -135,8 +135,8 @@
                         <tr>
                             <td class="fw-semibold">{{ vehicle.plate }}</td>
                             <td>{{ vehicle.make }} {{ vehicle.model }}</td>
-                            <td>{{ vehicle.year or 'â€”' }}</td>
-                            <td>{{ vehicle.mileage if vehicle.mileage is not none else 'â€”' }}</td>
+                            <td>{{ vehicle.year or '—' }}</td>
+                            <td>{{ vehicle.mileage if vehicle.mileage is not none else '—' }}</td>
                             <td class="text-end">
                                 <a href="{{ url_for('main.vehicle_detail', vehicle_id=vehicle.vehicle_id) }}"
                                    class="btn btn-sm btn-outline-primary" title="Ver">
@@ -151,15 +151,15 @@
             {% else %}
             <div class="empty">
                 <div class="empty-icon"><i class="ti ti-car"></i></div>
-                <p class="empty-title">Nenhum veÃ­culo</p>
-                <p class="empty-subtitle text-secondary">Cadastre o primeiro veÃ­culo deste cliente.</p>
+                <p class="empty-title">Nenhum veículo</p>
+                <p class="empty-subtitle text-secondary">Cadastre o primeiro veículo deste cliente.</p>
             </div>
             {% endif %}
         </div>
 
         <div class="card">
             <div class="card-header">
-                <h3 class="card-title"><i class="ti ti-history me-1"></i>HistÃ³rico</h3>
+                <h3 class="card-title"><i class="ti ti-history me-1"></i>Histórico</h3>
             </div>
             {% if stats and (stats.work_orders or stats.estimates or stats.jobs) %}
             <div class="table-responsive">
@@ -167,7 +167,7 @@
                     <thead>
                         <tr>
                             <th>Tipo</th>
-                            <th>ReferÃªncia</th>
+                            <th>Referência</th>
                             <th>Status</th>
                             <th class="text-end">Total</th>
                         </tr>
@@ -175,7 +175,7 @@
                     <tbody>
                         {% for wo in stats.work_orders or [] %}
                         <tr>
-                            <td>Ordem de serviÃ§o</td>
+                            <td>Ordem de serviço</td>
                             <td>
                                 <a href="{{ url_for('work_orders.detail_work_order', work_order_id=wo.work_order_id) }}" class="fw-semibold text-decoration-none">
                                     OS #{{ wo.work_order_id }}
@@ -187,7 +187,7 @@
                         {% endfor %}
                         {% for estimate in stats.estimates or [] %}
                         <tr>
-                            <td>OrÃ§amento</td>
+                            <td>Orçamento</td>
                             <td>
                                 <a href="{{ url_for('estimates.estimate_detail', estimate_id=estimate.estimate_id) }}" class="fw-semibold text-decoration-none">
                                     #{{ estimate.estimate_id }}
@@ -199,13 +199,13 @@
                         {% endfor %}
                         {% for job in stats.jobs or [] %}
                         <tr>
-                            <td>ServiÃ§o legado</td>
+                            <td>Serviço legado</td>
                             <td>
                                 <a href="{{ url_for('technician.job_detail', job_id=job.job_id) }}" class="fw-semibold text-decoration-none">
                                     #{{ job.job_id }}
                                 </a>
                             </td>
-                            <td>{% if job.completed %}ConcluÃ­do{% else %}Em andamento{% endif %}</td>
+                            <td>{% if job.completed %}Concluído{% else %}Em andamento{% endif %}</td>
                             <td class="text-end font-monospace">R$ {{ "%.2f"|format(job.total_cost|float) }}</td>
                         </tr>
                         {% endfor %}
@@ -215,9 +215,9 @@
             {% else %}
             <div class="empty">
                 <div class="empty-icon"><i class="ti ti-file-text"></i></div>
-                <p class="empty-title">HistÃ³rico vazio</p>
+                <p class="empty-title">Histórico vazio</p>
                 <p class="empty-subtitle text-secondary">
-                    Nenhum orÃ§amento ou ordem de serviÃ§o registrado ainda para este cliente.
+                    Nenhum orçamento ou ordem de serviço registrado ainda para este cliente.
                 </p>
             </div>
             {% endif %}

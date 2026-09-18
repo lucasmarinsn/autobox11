@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>OrÃ§amento #{{ estimate.estimate_id }} â€” AutoBox 11</title>
+    <title>Orçamento #{{ estimate.estimate_id }} — AutoBox 11</title>
     <link href="https://cdn.jsdelivr.net/npm/@tabler/core@1.4.0/dist/css/tabler.min.css" rel="stylesheet">
     <link href="{{ url_for('static', filename='css/operate.css') }}" rel="stylesheet">
     <style>
@@ -20,20 +20,20 @@
             <div>
                 <img src="{{ url_for('static', filename='images/autobox11-logo.jpg') }}" alt="AutoBox 11" height="40">
                 <div class="fw-bold mt-1">AutoBox 11</div>
-                <div class="text-muted small">OrÃ§amento de oficina</div>
+                <div class="text-muted small">Orçamento de oficina</div>
             </div>
             <div class="text-end">
-                <div class="fw-semibold">OrÃ§amento #{{ estimate.estimate_id }}</div>
+                <div class="fw-semibold">Orçamento #{{ estimate.estimate_id }}</div>
                 <div class="text-muted">{{ estimate.status_label }}</div>
             </div>
         </header>
 
         <section class="mb-3">
-            <div><strong>Cliente:</strong> {{ estimate.customer.full_name if estimate.customer else 'â€”' }}</div>
-            <div><strong>VeÃ­culo:</strong> {{ estimate.vehicle.display_label() if estimate.vehicle else 'â€”' }}</div>
-            <div><strong>ReclamaÃ§Ã£o:</strong> {{ estimate.complaint }}</div>
+            <div><strong>Cliente:</strong> {{ estimate.customer.full_name if estimate.customer else '—' }}</div>
+            <div><strong>Veículo:</strong> {{ estimate.vehicle.display_label() if estimate.vehicle else '—' }}</div>
+            <div><strong>Reclamação:</strong> {{ estimate.complaint }}</div>
             {% if estimate.diagnosis %}
-            <div><strong>DiagnÃ³stico:</strong> {{ estimate.diagnosis }}</div>
+            <div><strong>Diagnóstico:</strong> {{ estimate.diagnosis }}</div>
             {% endif %}
         </section>
 
@@ -41,9 +41,9 @@
             <thead>
                 <tr>
                     <th>Tipo</th>
-                    <th>DescriÃ§Ã£o</th>
+                    <th>Descrição</th>
                     <th class="text-end">Qtd</th>
-                    <th class="text-end">UnitÃ¡rio</th>
+                    <th class="text-end">Unitário</th>
                     <th class="text-end">Desconto</th>
                     <th class="text-end">Total</th>
                     <th>Status</th>
@@ -71,7 +71,7 @@
             </tfoot>
         </table>
 
-        <p class="text-muted small mt-4 mb-0">Documento operacional AutoBox 11. NÃ£o substitui documento fiscal.</p>
+        <p class="text-muted small mt-4 mb-0">Documento operacional AutoBox 11. Não substitui documento fiscal.</p>
         <p class="text-muted small">Powered by Turnfy</p>
 
         <button type="button" class="btn btn-outline-secondary no-print mt-3" onclick="window.print()">Imprimir</button>

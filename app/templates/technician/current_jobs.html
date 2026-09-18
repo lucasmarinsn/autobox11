@@ -1,12 +1,12 @@
-﻿{% extends "base/layout.html" %}
+{% extends "base/layout.html" %}
 
-{% block title %}Current Jobs - AutoBox 11{% endblock %}
+{% block title %}Ordens em Andamento - AutoBox 11{% endblock %}
 
 {% block breadcrumb_items %}
     <li class="breadcrumb-item">
-        <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('main.dashboard') }}">Painel Principal</a>
     </li>
-    <li class="breadcrumb-item active">Current Jobs</li>
+    <li class="breadcrumb-item active">Ordens em Andamento</li>
 {% endblock %}
 
 {% block content %}
@@ -15,16 +15,16 @@
     <div>
         <h1 class="h3 fw-bold text-gray-900 mb-2 d-flex align-items-center gap-2">
             <i class="ti ti-clipboard-list text-primary"></i>
-            Current Work Orders
+            Ordens de Serviço em Andamento
         </h1>
-        <p class="text-muted mb-0">Manage ongoing repair jobs and track progress</p>
+        <p class="text-muted mb-0">Gerencie reparos ativos e acompanhe o progresso da oficina</p>
     </div>
     <div class="d-flex gap-2">
         <a href="{{ url_for('technician.new_job') }}" class="btn btn-accent">
-            <i class="ti ti-plus me-2"></i>New Job
+            <i class="ti ti-plus me-2"></i>Nova Ordem
         </a>
         <button type="button" class="btn btn-outline-secondary" onclick="refreshJobs()">
-            <i class="ti ti-refresh me-2"></i>Refresh
+            <i class="ti ti-refresh me-2"></i>Atualizar
         </button>
     </div>
 </div>
@@ -36,7 +36,7 @@
             <div class="card-body">
                 <div class="d-flex align-items-center mb-2">
                     <span class="badge bg-warning-lt me-2"><i class="ti ti-clock"></i></span>
-                    <div class="subheader">Active Jobs</div>
+                    <div class="subheader">Ordens Ativas</div>
                 </div>
                 <div class="h1 mb-0">{{ data|length }}</div>
             </div>
@@ -47,7 +47,7 @@
             <div class="card-body">
                 <div class="d-flex align-items-center mb-2">
                     <span class="badge bg-info-lt me-2"><i class="ti ti-calendar"></i></span>
-                    <div class="subheader">This Week</div>
+                    <div class="subheader">Esta Semana</div>
                 </div>
                 <div class="h1 mb-0">{{ data|selectattr('job_date')|list|length if data else 0 }}</div>
             </div>
@@ -58,9 +58,9 @@
             <div class="card-body">
                 <div class="d-flex align-items-center mb-2">
                     <span class="badge bg-success-lt me-2"><i class="ti ti-currency-dollar"></i></span>
-                    <div class="subheader">Total Value</div>
+                    <div class="subheader">Valor Total</div>
                 </div>
-                <div class="h1 mb-0">${{ "%.0f"|format(data|sum(attribute='total_cost') or 0) }}</div>
+                <div class="h1 mb-0">R$ {{ "%.2f"|format(data|sum(attribute='total_cost') or 0)|replace('.', ',') }}</div>
             </div>
         </div>
     </div>
@@ -69,9 +69,9 @@
             <div class="card-body">
                 <div class="d-flex align-items-center mb-2">
                     <span class="badge bg-danger-lt me-2"><i class="ti ti-alert-triangle"></i></span>
-                    <div class="subheader">Unpaid</div>
+                    <div class="subheader">Não Pagas</div>
                 </div>
-                <div class="h1 mb-0">{{ data|selectattr('paid')|list|length if data else 0 }}</div>
+                <div class="h1 mb-0">{{ data|rejectattr('paid')|list|length if data else 0 }}</div>
             </div>
         </div>
     </div>
@@ -82,25 +82,25 @@
     <div class="card-body">
         <div class="row g-3 align-items-end">
             <div class="col-auto">
-                <label class="form-label">Search:</label>
-                <input type="text" class="form-control" id="searchInput" placeholder="Search by customer name or job ID...">
+                <label class="form-label">Buscar:</label>
+                <input type="text" class="form-control" id="searchInput" placeholder="Nome do cliente ou número da OS...">
             </div>
             <div class="col-auto">
                 <label class="form-label">Status:</label>
                 <select class="form-select" id="statusFilter">
-                    <option value="">All Jobs</option>
-                    <option value="unpaid">Unpaid Only</option>
-                    <option value="recent">Recent Jobs</option>
+                    <option value="">Todas as Ordens</option>
+                    <option value="unpaid">Apenas Não Pagas</option>
+                    <option value="recent">Ordens Recentes</option>
                 </select>
             </div>
             <div class="col-auto">
-                <label class="form-label">Sort by:</label>
+                <label class="form-label">Ordenar por:</label>
                 <select class="form-select" id="sortFilter">
-                    <option value="date_desc">Date (Newest)</option>
-                    <option value="date_asc">Date (Oldest)</option>
-                    <option value="customer">Customer Name</option>
-                    <option value="amount_desc">Amount (High to Low)</option>
-                    <option value="amount_asc">Amount (Low to High)</option>
+                    <option value="date_desc">Data (Mais recente)</option>
+                    <option value="date_asc">Data (Mais antiga)</option>
+                    <option value="customer">Nome do Cliente</option>
+                    <option value="amount_desc">Valor (Maior primeiro)</option>
+                    <option value="amount_asc">Valor (Menor primeiro)</option>
                 </select>
             </div>
         </div>
@@ -115,14 +115,14 @@
         <div class="card-header">
             <h3 class="card-title">
                 <i class="ti ti-file-text me-2"></i>
-                Work Orders
+                Ordens de Serviço
             </h3>
             <div class="card-actions">
                 <button type="submit" class="btn btn-success" id="modifyBtn" disabled>
-                    <i class="ti ti-pencil me-2"></i>Modify Selected
+                    <i class="ti ti-pencil me-2"></i>Editar Selecionada
                 </button>
                 <button type="button" class="btn btn-outline-primary" onclick="toggleSelectAll()">
-                    <i class="ti ti-square-check me-2"></i>Select All
+                    <i class="ti ti-square-check me-2"></i>Selecionar
                 </button>
             </div>
         </div>
@@ -137,12 +137,12 @@
                                     <input type="checkbox" class="form-check-input" id="selectAll">
                                 </div>
                             </th>
-                            <th>Customer</th>
-                          <th>Job ID</th>
-                            <th>Date</th>
-                            <th>Amount</th>
-                            <th>Payment</th>
-                            <th>Actions</th>
+                            <th>Cliente</th>
+                            <th>OS #</th>
+                            <th>Data</th>
+                            <th>Valor</th>
+                            <th>Pagamento</th>
+                            <th>Ações</th>
                         </tr>
                       </thead>
                     <tbody>
@@ -172,39 +172,39 @@
                             </td>
                             <td>
                                 <div>
-                                    <div class="fw-medium">{{ record.job_date.strftime('%b %d, %Y') if record.job_date else 'N/A' }}</div>
+                                    <div class="fw-medium">{{ record.job_date.strftime('%d/%m/%Y') if record.job_date else 'N/A' }}</div>
                                     <small class="text-muted">{{ record.job_date.strftime('%A') if record.job_date else '' }}</small>
                                 </div>
                             </td>
                             <td>
-                                <span class="fw-semibold text-success">${{ "%.2f"|format(record.total_cost) }}</span>
+                                <span class="fw-semibold text-success">R$ {{ "%.2f"|format(record.total_cost)|replace('.', ',') }}</span>
                             </td>
                             <td>
                                 {% if record.paid == 1 %}
                                     <span class="badge bg-success">
                                         <i class="ti ti-circle-check me-1"></i>
-                                        Paid
+                                        Pago
                                     </span>
                                 {% else %}
                                     <span class="badge bg-warning">
                                         <i class="ti ti-clock me-1"></i>
-                                        Unpaid
+                                        Pendente
                                     </span>
                                 {% endif %}
                             </td>
                             <td>
                                 <div class="d-flex gap-1">
                                     <a href="{{ url_for('technician.modify_job', job_id=record.job_id) }}"
-                                       class="btn btn-sm btn-outline-primary" title="View/Edit">
+                                       class="btn btn-sm btn-outline-primary" title="Ver/Editar">
                                         <i class="ti ti-pencil"></i>
                                     </a>
                                     <button type="button" class="btn btn-sm btn-outline-info"
-                                            onclick="viewJobDetails({{ record.job_id }})" title="Quick View">
+                                            onclick="viewJobDetails({{ record.job_id }})" title="Visualização Rápida">
                                         <i class="ti ti-eye"></i>
                                     </button>
                                     {% if session.current_role in ('owner', 'admin') and record.paid == 0 %}
                                         <button type="button" class="btn btn-sm btn-outline-success"
-                                                onclick="markAsPaid({{ record.job_id }})" title="Mark as Paid">
+                                                onclick="markAsPaid({{ record.job_id }})" title="Marcar como Pago">
                                             <i class="ti ti-credit-card"></i>
                                         </button>
                                     {% endif %}
@@ -224,17 +224,17 @@
 
                     <li class="page-item {% if page == 1 %}disabled{% endif %}">
                         <a class="page-link" href="{{ url_for('technician.current_jobs', page=prev_page) }}">
-                            <i class="ti ti-chevron-left"></i> Previous
+                            <i class="ti ti-chevron-left"></i> Anterior
                         </a>
                     </li>
 
                     <li class="page-item active">
-                        <span class="page-link">Page {{ page }}</span>
+                        <span class="page-link">Página {{ page }}</span>
                     </li>
 
                     <li class="page-item">
                         <a class="page-link" href="{{ url_for('technician.current_jobs', page=next_page) }}">
-                            Next <i class="ti ti-chevron-right"></i>
+                            Próxima <i class="ti ti-chevron-right"></i>
                         </a>
                     </li>
                 </ul>
@@ -243,13 +243,13 @@
             <!-- Empty State -->
             <div class="empty">
                 <div class="empty-icon"><i class="ti ti-inbox"></i></div>
-                <p class="empty-title">No Active Jobs</p>
+                <p class="empty-title">Nenhuma Ordem Ativa</p>
                 <p class="empty-subtitle text-secondary">
-                    There are no active work orders at the moment. Create a new job to get started.
+                    Não há ordens de serviço ativas no momento. Crie uma nova para começar.
                 </p>
                 <div class="empty-action">
                     <a href="{{ url_for('technician.new_job') }}" class="btn btn-accent">
-                        <i class="ti ti-plus me-2"></i>Create New Job
+                        <i class="ti ti-plus me-2"></i>Criar Nova Ordem
                     </a>
                 </div>
             </div>
@@ -272,19 +272,19 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title d-flex align-items-center gap-2">
-                    <i class="ti ti-info-circle"></i>Job Details
+                    <i class="ti ti-info-circle"></i>Detalhes da Ordem de Serviço
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body" id="jobDetailsContent">
                 <div class="text-center">
                     <div class="spinner-border"></div>
-                    <p class="mt-2">Loading job details...</p>
+                    <p class="mt-2">Carregando detalhes...</p>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                <a href="#" class="btn btn-primary" id="editJobBtn">Edit Job</a>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                <a href="#" class="btn btn-primary" id="editJobBtn">Editar Ordem</a>
             </div>
         </div>
     </div>
@@ -363,9 +363,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
             // Status filter
             if (statusValue === 'unpaid') {
-                matchesStatus = paymentStatus.includes('unpaid');
+                matchesStatus = paymentStatus.includes('pendente') || paymentStatus.includes('unpaid');
             } else if (statusValue === 'recent') {
-                // You can implement recent logic here
                 matchesStatus = true;
             }
 
@@ -390,11 +389,11 @@ document.addEventListener('DOMContentLoaded', function() {
                     return a.querySelector('td:nth-child(2)').textContent.localeCompare(
                            b.querySelector('td:nth-child(2)').textContent);
                 case 'amount_desc':
-                    return parseFloat(b.querySelector('td:nth-child(5)').textContent.replace('$', '')) -
-                           parseFloat(a.querySelector('td:nth-child(5)').textContent.replace('$', ''));
+                    return parseFloat(b.querySelector('td:nth-child(5)').textContent.replace(/[^\d.-]/g, '')) -
+                           parseFloat(a.querySelector('td:nth-child(5)').textContent.replace(/[^\d.-]/g, ''));
                 case 'amount_asc':
-                    return parseFloat(a.querySelector('td:nth-child(5)').textContent.replace('$', '')) -
-                           parseFloat(b.querySelector('td:nth-child(5)').textContent.replace('$', ''));
+                    return parseFloat(a.querySelector('td:nth-child(5)').textContent.replace(/[^\d.-]/g, '')) -
+                           parseFloat(b.querySelector('td:nth-child(5)').textContent.replace(/[^\d.-]/g, ''));
                 default:
                     return 0;
             }
@@ -408,7 +407,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const selectedJob = document.querySelector('.job-select:checked');
         if (!selectedJob) {
             e.preventDefault();
-            alert('Please select a job before proceeding.');
+            alert('Por favor, selecione uma ordem de serviço antes de continuar.');
         }
     });
 
@@ -430,7 +429,7 @@ function viewJobDetails(jobId) {
     content.innerHTML = `
         <div class="text-center">
             <div class="spinner-border"></div>
-            <p class="mt-2">Loading job details...</p>
+            <p class="mt-2">Carregando detalhes da ordem...</p>
         </div>
     `;
 
@@ -445,30 +444,28 @@ function viewJobDetails(jobId) {
         content.innerHTML = `
             <div class="row">
                 <div class="col-md-6">
-                    <h6>Job Information</h6>
-                    <p><strong>Job ID:</strong> #${jobId}</p>
-                    <p><strong>Status:</strong> <span class="badge bg-warning">In Progress</span></p>
-                    <p><strong>Created:</strong> Today</p>
+                    <h6>Informações da Ordem</h6>
+                    <p><strong>OS #:</strong> #${jobId}</p>
+                    <p><strong>Status:</strong> <span class="badge bg-warning">Em Andamento</span></p>
+                    <p><strong>Criada:</strong> Hoje</p>
                 </div>
                 <div class="col-md-6">
-                    <h6>Customer Information</h6>
-                    <p><strong>Name:</strong> Loading...</p>
-                    <p><strong>Phone:</strong> Loading...</p>
-                    <p><strong>Email:</strong> Loading...</p>
+                    <h6>Informações do Cliente</h6>
+                    <p><strong>Nome:</strong> Carregando...</p>
+                    <p><strong>Telefone:</strong> Carregando...</p>
+                    <p><strong>E-mail:</strong> Carregando...</p>
                 </div>
             </div>
             <hr>
-            <h6>Services & Parts</h6>
-            <p class="text-muted">Service and parts information will be loaded here...</p>
+            <h6>Serviços & Peças</h6>
+            <p class="text-muted">As informações de serviços e peças serão carregadas aqui...</p>
         `;
     }, 1000);
 }
 
 function markAsPaid(jobId) {
-    if (confirm('Mark this job as paid?')) {
-        // Implementation for marking as paid
-        console.log('Marking job', jobId, 'as paid');
-        // You can implement the actual API call here
+    if (confirm('Deseja marcar esta ordem como paga?')) {
+        console.log('Marcando ordem', jobId, 'como paga');
     }
 }
 </script>

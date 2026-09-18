@@ -1,9 +1,9 @@
-﻿{% extends "base/layout_with_sidebar.html" %}
-{% block title %}Inventory Management - Administrator Portal{% endblock %}
+{% extends "base/layout_with_sidebar.html" %}
+{% block title %}Controle de Estoque - AutoBox 11{% endblock %}
 
 {% block breadcrumb_items %}
-<li class="breadcrumb-item"><a href="{{ url_for('main.dashboard') }}">Dashboard</a></li>
-<li class="breadcrumb-item active">Inventory</li>
+<li class="breadcrumb-item"><a href="{{ url_for('main.dashboard') }}">Painel Principal</a></li>
+<li class="breadcrumb-item active">Estoque</li>
 {% endblock %}
 
 {% block admin_content %}
@@ -15,9 +15,9 @@
                 <div>
                     <h1 class="h3 mb-0 d-flex align-items-center gap-2">
                         <i class="ti ti-building-warehouse text-primary"></i>
-                        Inventory Management
+                        Controle de Estoque
                     </h1>
-                    <p class="text-muted mb-0">Track stock levels and inventory transactions</p>
+                    <p class="text-muted mb-0">Acompanhe níveis de peças e movimentações de estoque</p>
                 </div>
             </div>
         </div>
@@ -30,7 +30,7 @@
                 <div class="card-header" style="background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%); color: white;">
                     <h5 class="card-title mb-0 d-flex align-items-center gap-2" style="color: white;">
                         <i class="ti ti-package"></i>
-                        Stock Levels
+                        Níveis de Estoque
                     </h5>
                 </div>
                 <div class="card-body">
@@ -38,10 +38,10 @@
                         <table class="table table-vcenter card-table">
                             <thead class="table-light">
                                 <tr>
-                                    <th>Part Name</th>
-                                    <th>On Hand</th>
-                                    <th>Reorder Level</th>
-                                    <th>Location</th>
+                                    <th>Peça</th>
+                                    <th>Em Estoque</th>
+                                    <th>Nível Mínimo</th>
+                                    <th>Localização</th>
                                     <th>Status</th>
                                 </tr>
                             </thead>
@@ -66,12 +66,12 @@
                                         {% if needs_reorder %}
                                         <span class="badge bg-danger">
                                             <i class="ti ti-alert-triangle me-1"></i>
-                                            Reorder Needed
+                                            Reposição Necessária
                                         </span>
                                         {% else %}
                                         <span class="badge bg-success">
                                             <i class="ti ti-circle-check me-1"></i>
-                                            In Stock
+                                            Disponível
                                         </span>
                                         {% endif %}
                                     </td>
@@ -80,7 +80,7 @@
                                 <tr>
                                     <td colspan="5" class="text-center text-muted py-4">
                                         <i class="ti ti-package mb-2 d-block mx-auto" style="font-size: 48px;"></i>
-                                        No inventory data available
+                                        Nenhum dado de estoque disponível
                                     </td>
                                 </tr>
                                 {% endfor %}
@@ -99,7 +99,7 @@
                 <div class="card-header" style="background: var(--info); color: white;">
                     <h5 class="card-title mb-0 d-flex align-items-center gap-2" style="color: white;">
                         <i class="ti ti-history"></i>
-                        Transaction History
+                        Histórico de Movimentações
                     </h5>
                 </div>
                 <div class="card-body">
@@ -107,12 +107,12 @@
                         <table class="table table-vcenter card-table">
                             <thead class="table-light">
                                 <tr>
-                                    <th>Date</th>
-                                    <th>Type</th>
-                                    <th>Part</th>
-                                    <th>Qty</th>
-                                    <th>By</th>
-                                    <th>Notes</th>
+                                    <th>Data</th>
+                                    <th>Tipo</th>
+                                    <th>Peça</th>
+                                    <th>Qtd</th>
+                                    <th>Por</th>
+                                    <th>Observações</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -128,17 +128,17 @@
                                         {% if txn.type == 'in' or txn.type == 'received' %}
                                         <span class="badge bg-success">
                                             <i class="ti ti-arrow-down"></i>
-                                            Received
+                                            Entrada
                                         </span>
                                         {% elif txn.type == 'out' or txn.type == 'used' %}
                                         <span class="badge bg-warning text-dark">
                                             <i class="ti ti-arrow-up"></i>
-                                            Used
+                                            Saída
                                         </span>
                                         {% elif txn.type == 'adjustment' %}
                                         <span class="badge bg-info">
                                             <i class="ti ti-edit"></i>
-                                            Adjustment
+                                            Ajuste
                                         </span>
                                         {% else %}
                                         <span class="badge bg-secondary">{{ txn.type|title }}</span>
@@ -150,14 +150,14 @@
                                             {% if txn.type == 'in' or txn.type == 'received' %}+{% else %}-{% endif %}{{ txn.quantity|default(0) }}
                                         </span>
                                     </td>
-                                    <td>{{ txn.performed_by|default('System') }}</td>
+                                    <td>{{ txn.performed_by|default('Sistema') }}</td>
                                     <td><small class="text-muted">{{ txn.notes|default('') }}</small></td>
                                 </tr>
                                 {% else %}
                                 <tr>
                                     <td colspan="6" class="text-center text-muted py-4">
                                         <i class="ti ti-history mb-2 d-block mx-auto" style="font-size: 48px;"></i>
-                                        No transactions recorded
+                                        Nenhuma movimentação registrada
                                     </td>
                                 </tr>
                                 {% endfor %}

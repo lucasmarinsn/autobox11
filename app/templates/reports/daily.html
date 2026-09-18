@@ -1,18 +1,18 @@
 ﻿{% extends "base/layout.html" %}
 
-{% block title %}RelatÃ³rio do dia - AutoBox 11{% endblock %}
+{% block title %}Relatório do dia - AutoBox 11{% endblock %}
 
 {% block breadcrumb_items %}
     <li class="breadcrumb-item"><a href="{{ url_for('main.dashboard') }}">Painel</a></li>
-    <li class="breadcrumb-item"><a href="{{ url_for('work_orders.list_work_orders') }}">Ordens de serviÃ§o</a></li>
-    <li class="breadcrumb-item active">RelatÃ³rio do dia</li>
+    <li class="breadcrumb-item"><a href="{{ url_for('work_orders.list_work_orders') }}">Ordens de serviço</a></li>
+    <li class="breadcrumb-item active">Relatório do dia</li>
 {% endblock %}
 
 {% block content %}
 <div class="mb-4">
-    <h1 class="h3 fw-bold mb-1">RelatÃ³rio do dia</h1>
+    <h1 class="h3 fw-bold mb-1">Relatório do dia</h1>
     <p class="text-muted mb-0">
-        {{ report.date_label }} Â· fuso {{ report.timezone }}
+        {{ report.date_label }} · fuso {{ report.timezone }}
     </p>
 </div>
 
@@ -32,7 +32,7 @@
                 <div class="d-flex flex-wrap gap-3">
                     {% for code, amount in report.by_method.items() %}
                     <div>
-                        <span class="text-muted">{{ {'pix':'Pix','cash':'Dinheiro','card':'CartÃ£o','other':'Outros'}.get(code, code) }}</span>
+                        <span class="text-muted">{{ {'pix':'Pix','cash':'Dinheiro','card':'Cartão','other':'Outros'}.get(code, code) }}</span>
                         <div class="fw-semibold font-monospace">R$ {{ "%.2f"|format(amount|float) }}</div>
                     </div>
                     {% endfor %}
@@ -65,7 +65,7 @@
                     </td>
                     <td>{{ row.method_label }}</td>
                     <td class="text-end font-monospace">R$ {{ "%.2f"|format(row.amount|float) }}</td>
-                    <td class="text-muted">{{ row.notes or 'â€”' }}</td>
+                    <td class="text-muted">{{ row.notes or '—' }}</td>
                 </tr>
                 {% else %}
                 <tr>

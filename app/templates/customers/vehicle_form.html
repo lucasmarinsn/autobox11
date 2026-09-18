@@ -1,20 +1,20 @@
 ﻿{% extends "base/layout.html" %}
 
-{% block title %}{% if action == 'edit' %}Editar veÃ­culo{% else %}Novo veÃ­culo{% endif %} - AutoBox 11{% endblock %}
+{% block title %}{% if action == 'edit' %}Editar veículo{% else %}Novo veículo{% endif %} - AutoBox 11{% endblock %}
 
 {% block breadcrumb_items %}
     <li class="breadcrumb-item"><a href="{{ url_for('main.customers') }}">Clientes</a></li>
     <li class="breadcrumb-item">
         <a href="{{ url_for('main.customer_detail', customer_id=customer.customer_id) }}">{{ customer.full_name }}</a>
     </li>
-    <li class="breadcrumb-item active">{% if action == 'edit' %}Editar veÃ­culo{% else %}Novo veÃ­culo{% endif %}</li>
+    <li class="breadcrumb-item active">{% if action == 'edit' %}Editar veículo{% else %}Novo veículo{% endif %}</li>
 {% endblock %}
 
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
         <h1 class="h3 fw-bold mb-2">
-            {% if action == 'edit' %}Editar veÃ­culo{% else %}Novo veÃ­culo{% endif %}
+            {% if action == 'edit' %}Editar veículo{% else %}Novo veículo{% endif %}
         </h1>
         <p class="text-muted mb-0">Cliente: {{ customer.full_name }}</p>
     </div>
@@ -63,14 +63,14 @@
                                    value="{{ vehicle.mileage if vehicle and vehicle.mileage is not none else '' }}">
                         </div>
                         <div class="col-12">
-                            <label class="form-label fw-medium">ObservaÃ§Ãµes</label>
+                            <label class="form-label fw-medium">Observações</label>
                             <textarea class="form-control" name="notes" rows="3">{{ vehicle.notes if vehicle else '' }}</textarea>
                         </div>
                     </div>
                     <div class="form-actions mt-4">
                         <a href="{{ url_for('main.customer_detail', customer_id=customer.customer_id) }}" class="btn btn-outline-secondary">Cancelar</a>
                         <button type="submit" class="btn btn-accent">
-                            {% if action == 'edit' %}Salvar veÃ­culo{% else %}Cadastrar veÃ­culo{% endif %}
+                            {% if action == 'edit' %}Salvar veículo{% else %}Cadastrar veículo{% endif %}
                         </button>
                     </div>
                 </form>

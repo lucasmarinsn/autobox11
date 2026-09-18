@@ -1,8 +1,9 @@
-﻿{% extends "base/layout.html" %}
-{% block title %}Pricing Plans - AutoBox 11{% endblock %}
+{% extends "base/layout.html" %}
+{% block title %}Planos de Assinatura - AutoBox 11{% endblock %}
 
 {% block breadcrumb_items %}
-<li class="breadcrumb-item active">Plans</li>
+<li class="breadcrumb-item"><a href="{{ url_for('main.dashboard') }}">Painel</a></li>
+<li class="breadcrumb-item active">Planos</li>
 {% endblock %}
 
 {% block content %}
@@ -12,9 +13,9 @@
         <div class="col-12 text-center">
             <h1 class="h2 mb-2 d-flex align-items-center justify-content-center gap-2">
                 <i class="ti ti-crown text-warning"></i>
-                Choose Your Plan
+                Escolha o Seu Plano
             </h1>
-            <p class="text-muted">Select the plan that best fits your shop's needs</p>
+            <p class="text-muted">Selecione o plano ideal para as necessidades da sua oficina</p>
         </div>
     </div>
 
@@ -27,32 +28,32 @@
                     <div class="rounded-circle bg-secondary bg-opacity-10 mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
                         <i class="ti ti-user text-secondary" style="font-size: 28px;"></i>
                     </div>
-                    <h4 class="fw-bold">Free</h4>
-                    <div class="h2 fw-bold mb-1">$0<small class="fs-6 fw-normal text-muted">/mo</small></div>
-                    <p class="text-muted mb-4">Get started with basic features</p>
+                    <h4 class="fw-bold">Gratuito</h4>
+                    <div class="h2 fw-bold mb-1">R$ 0<small class="fs-6 fw-normal text-muted">/mês</small></div>
+                    <p class="text-muted mb-4">Comece com recursos básicos</p>
                     <ul class="list-unstyled text-start mb-4">
                         <li class="py-1 d-flex align-items-center gap-2">
                             <i class="ti ti-check text-success"></i>
-                            Up to 5 customers
+                            Até 5 clientes
                         </li>
                         <li class="py-1 d-flex align-items-center gap-2">
                             <i class="ti ti-check text-success"></i>
-                            10 jobs per month
+                            10 ordens por mês
                         </li>
                         <li class="py-1 d-flex align-items-center gap-2">
                             <i class="ti ti-check text-success"></i>
-                            Basic reporting
+                            Relatórios básicos
                         </li>
                         <li class="py-1 d-flex align-items-center gap-2 text-muted">
                             <i class="ti ti-x"></i>
-                            Team members
+                            Membros da equipe
                         </li>
                         <li class="py-1 d-flex align-items-center gap-2 text-muted">
                             <i class="ti ti-x"></i>
-                            Inventory management
+                            Controle de estoque
                         </li>
                     </ul>
-                    <a href="#" class="btn btn-outline-secondary w-100">Current Plan</a>
+                    <a href="#" class="btn btn-outline-secondary w-100">Plano Atual</a>
                 </div>
             </div>
         </div>
@@ -64,32 +65,32 @@
                     <div class="rounded-circle bg-primary bg-opacity-10 mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
                         <i class="ti ti-bolt text-primary" style="font-size: 28px;"></i>
                     </div>
-                    <h4 class="fw-bold">Starter</h4>
-                    <div class="h2 fw-bold mb-1">$29<small class="fs-6 fw-normal text-muted">/mo</small></div>
-                    <p class="text-muted mb-4">For small oficinas</p>
+                    <h4 class="fw-bold">Iniciante</h4>
+                    <div class="h2 fw-bold mb-1">R$ 149<small class="fs-6 fw-normal text-muted">/mês</small></div>
+                    <p class="text-muted mb-4">Para oficinas de pequeno porte</p>
                     <ul class="list-unstyled text-start mb-4">
                         <li class="py-1 d-flex align-items-center gap-2">
                             <i class="ti ti-check text-success"></i>
-                            Up to 50 customers
+                            Até 50 clientes
                         </li>
                         <li class="py-1 d-flex align-items-center gap-2">
                             <i class="ti ti-check text-success"></i>
-                            Unlimited jobs
+                            Ordens de serviço ilimitadas
                         </li>
                         <li class="py-1 d-flex align-items-center gap-2">
                             <i class="ti ti-check text-success"></i>
-                            Full reporting
+                            Relatórios completos
                         </li>
                         <li class="py-1 d-flex align-items-center gap-2">
                             <i class="ti ti-check text-success"></i>
-                            3 team members
+                            3 membros na equipe
                         </li>
                         <li class="py-1 d-flex align-items-center gap-2 text-muted">
                             <i class="ti ti-x"></i>
-                            Inventory management
+                            Controle de estoque
                         </li>
                     </ul>
-                    <a href="#" class="btn btn-primary w-100">Upgrade</a>
+                    <a href="#" class="btn btn-primary w-100">Fazer Upgrade</a>
                 </div>
             </div>
         </div>
@@ -98,36 +99,36 @@
         <div class="col-lg-3 col-md-6">
             <div class="card h-100" style="border-top: 3px solid var(--accent);">
                 <div class="card-body p-4 text-center">
-                    <span class="badge bg-warning text-dark mb-2">Most Popular</span>
+                    <span class="badge bg-warning text-dark mb-2">Mais Popular</span>
                     <div class="rounded-circle bg-warning bg-opacity-10 mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
                         <i class="ti ti-award text-warning" style="font-size: 28px;"></i>
                     </div>
-                    <h4 class="fw-bold">Professional</h4>
-                    <div class="h2 fw-bold mb-1">$79<small class="fs-6 fw-normal text-muted">/mo</small></div>
-                    <p class="text-muted mb-4">For growing businesses</p>
+                    <h4 class="fw-bold">Profissional</h4>
+                    <div class="h2 fw-bold mb-1">R$ 399<small class="fs-6 fw-normal text-muted">/mês</small></div>
+                    <p class="text-muted mb-4">Para negócios em crescimento</p>
                     <ul class="list-unstyled text-start mb-4">
                         <li class="py-1 d-flex align-items-center gap-2">
                             <i class="ti ti-check text-success"></i>
-                            Unlimited customers
+                            Clientes ilimitados
                         </li>
                         <li class="py-1 d-flex align-items-center gap-2">
                             <i class="ti ti-check text-success"></i>
-                            Unlimited jobs
+                            Ordens de serviço ilimitadas
                         </li>
                         <li class="py-1 d-flex align-items-center gap-2">
                             <i class="ti ti-check text-success"></i>
-                            Advanced analytics
+                            Relatórios e análises avançadas
                         </li>
                         <li class="py-1 d-flex align-items-center gap-2">
                             <i class="ti ti-check text-success"></i>
-                            10 team members
+                            10 membros na equipe
                         </li>
                         <li class="py-1 d-flex align-items-center gap-2">
                             <i class="ti ti-check text-success"></i>
-                            Inventory management
+                            Controle de estoque
                         </li>
                     </ul>
-                    <a href="#" class="btn btn-accent w-100">Upgrade</a>
+                    <a href="#" class="btn btn-accent w-100">Fazer Upgrade</a>
                 </div>
             </div>
         </div>
@@ -139,32 +140,32 @@
                     <div class="rounded-circle bg-dark bg-opacity-10 mx-auto mb-3 d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
                         <i class="ti ti-building text-dark" style="font-size: 28px;"></i>
                     </div>
-                    <h4 class="fw-bold">Enterprise</h4>
-                    <div class="h2 fw-bold mb-1">$199<small class="fs-6 fw-normal text-muted">/mo</small></div>
-                    <p class="text-muted mb-4">For multi-location shops</p>
+                    <h4 class="fw-bold">Empresarial</h4>
+                    <div class="h2 fw-bold mb-1">R$ 999<small class="fs-6 fw-normal text-muted">/mês</small></div>
+                    <p class="text-muted mb-4">Para redes e múltiplas unidades</p>
                     <ul class="list-unstyled text-start mb-4">
                         <li class="py-1 d-flex align-items-center gap-2">
                             <i class="ti ti-check text-success"></i>
-                            Everything in Professional
+                            Tudo do plano Profissional
                         </li>
                         <li class="py-1 d-flex align-items-center gap-2">
                             <i class="ti ti-check text-success"></i>
-                            Unlimited team members
+                            Membros ilimitados na equipe
                         </li>
                         <li class="py-1 d-flex align-items-center gap-2">
                             <i class="ti ti-check text-success"></i>
-                            Multi-location support
+                            Suporte a múltiplas filiais
                         </li>
                         <li class="py-1 d-flex align-items-center gap-2">
                             <i class="ti ti-check text-success"></i>
-                            Priority support
+                            Suporte prioritário
                         </li>
                         <li class="py-1 d-flex align-items-center gap-2">
                             <i class="ti ti-check text-success"></i>
-                            Custom integrations
+                            Integrações personalizadas
                         </li>
                     </ul>
-                    <a href="#" class="btn btn-dark w-100">Contact Sales</a>
+                    <a href="#" class="btn btn-dark w-100">Falar com Consultor</a>
                 </div>
             </div>
         </div>
@@ -177,7 +178,7 @@
                 <div class="card-header" style="background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%); color: white;">
                     <h5 class="card-title mb-0 d-flex align-items-center gap-2" style="color: white;">
                         <i class="ti ti-list-check"></i>
-                        Feature Comparison
+                        Comparação de Recursos
                     </h5>
                 </div>
                 <div class="card-body">
@@ -185,51 +186,51 @@
                         <table class="table table-vcenter card-table mb-0">
                             <thead class="table-light">
                                 <tr>
-                                    <th>Feature</th>
-                                    <th class="text-center">Free</th>
-                                    <th class="text-center">Starter</th>
-                                    <th class="text-center">Professional</th>
-                                    <th class="text-center">Enterprise</th>
+                                    <th>Recurso</th>
+                                    <th class="text-center">Gratuito</th>
+                                    <th class="text-center">Iniciante</th>
+                                    <th class="text-center">Profissional</th>
+                                    <th class="text-center">Empresarial</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr>
-                                    <td>Customers</td>
+                                    <td>Clientes</td>
                                     <td class="text-center">5</td>
                                     <td class="text-center">50</td>
-                                    <td class="text-center">Unlimited</td>
-                                    <td class="text-center">Unlimited</td>
+                                    <td class="text-center">Ilimitado</td>
+                                    <td class="text-center">Ilimitado</td>
                                 </tr>
                                 <tr>
-                                    <td>Jobs per month</td>
+                                    <td>Ordens de serviço por mês</td>
                                     <td class="text-center">10</td>
-                                    <td class="text-center">Unlimited</td>
-                                    <td class="text-center">Unlimited</td>
-                                    <td class="text-center">Unlimited</td>
+                                    <td class="text-center">Ilimitado</td>
+                                    <td class="text-center">Ilimitado</td>
+                                    <td class="text-center">Ilimitado</td>
                                 </tr>
                                 <tr>
-                                    <td>Team members</td>
+                                    <td>Membros na equipe</td>
                                     <td class="text-center">1</td>
                                     <td class="text-center">3</td>
                                     <td class="text-center">10</td>
-                                    <td class="text-center">Unlimited</td>
+                                    <td class="text-center">Ilimitado</td>
                                 </tr>
                                 <tr>
-                                    <td>Reporting</td>
-                                    <td class="text-center">Basic</td>
-                                    <td class="text-center">Full</td>
-                                    <td class="text-center">Advanced</td>
-                                    <td class="text-center">Advanced</td>
+                                    <td>Relatórios</td>
+                                    <td class="text-center">Básicos</td>
+                                    <td class="text-center">Completos</td>
+                                    <td class="text-center">Avançados</td>
+                                    <td class="text-center">Avançados</td>
                                 </tr>
                                 <tr>
-                                    <td>Inventory management</td>
+                                    <td>Controle de estoque</td>
                                     <td class="text-center"><i class="ti ti-x text-muted"></i></td>
                                     <td class="text-center"><i class="ti ti-x text-muted"></i></td>
                                     <td class="text-center"><i class="ti ti-check text-success"></i></td>
                                     <td class="text-center"><i class="ti ti-check text-success"></i></td>
                                 </tr>
                                 <tr>
-                                    <td>Priority support</td>
+                                    <td>Suporte prioritário</td>
                                     <td class="text-center"><i class="ti ti-x text-muted"></i></td>
                                     <td class="text-center"><i class="ti ti-x text-muted"></i></td>
                                     <td class="text-center"><i class="ti ti-x text-muted"></i></td>

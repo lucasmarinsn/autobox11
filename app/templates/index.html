@@ -1,6 +1,6 @@
-﻿{% extends "base/layout.html" %}
+{% extends "base/layout.html" %}
 
-{% block title %}{% if session.logged_in %}Painel{% else %}Entrar{% endif %} â€” AutoBox 11{% endblock %}
+{% block title %}{% if session.logged_in %}Painel{% else %}Entrar{% endif %} — AutoBox 11{% endblock %}
 
 {% block breadcrumb_items %}
     {% if session.logged_in %}
@@ -30,22 +30,27 @@
     <div class="col-12">
         <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
             <div>
-                <h1 class="h2 fw-bold mb-1">Welcome back, {{ session.user_id }}</h1>
+                <h1 class="h2 fw-bold mb-1">Bem-vindo(a) de volta, {{ session.user_id }}</h1>
                 <p class="text-secondary mb-0">
                     <i class="ti ti-calendar me-1"></i>
-                    {{ current_date.strftime('%A, %B %d, %Y') if current_date else '' }}
+                    {{ current_date.strftime('%d/%m/%Y') if current_date else '' }}
                     <span class="mx-2">&middot;</span>
-                    <span class="badge bg-primary-lt">{{ session.current_role|title }}</span>
+                    <span class="badge bg-primary-lt">
+                        {% if session.current_role == 'technician' %}Técnico
+                        {% elif session.current_role == 'admin' %}Administrador
+                        {% elif session.current_role == 'owner' %}Proprietário
+                        {% else %}{{ session.current_role|title }}{% endif %}
+                    </span>
                 </p>
             </div>
             <div class="d-flex gap-2">
                 {% if session.current_role == 'technician' %}
                 <a href="{{ url_for('technician.new_job') }}" class="btn btn-accent">
-                    <i class="ti ti-plus me-1"></i>New Job
+                    <i class="ti ti-plus me-1"></i>Nova OS
                 </a>
                 {% endif %}
                 <a href="{{ url_for('main.new_customer') }}" class="btn btn-outline-primary">
-                    <i class="ti ti-user-plus me-1"></i>Add Customer
+                    <i class="ti ti-user-plus me-1"></i>Adicionar Cliente
                 </a>
             </div>
         </div>
@@ -59,10 +64,10 @@
             <div class="card-body">
                 <div class="d-flex align-items-center mb-2">
                     <span class="badge bg-primary-lt me-2"><i class="ti ti-clipboard-list"></i></span>
-                    <div class="subheader">Total Work Orders</div>
+                    <div class="subheader">Total de Ordens de Serviço</div>
                 </div>
                 <div class="h1 mb-0">{{ job_stats.get('total_jobs', 0) }}</div>
-                <small class="text-warning">{{ job_stats.get('pending_jobs', 0) }} pending</small>
+                <small class="text-warning">{{ job_stats.get('pending_jobs', 0) }} pendentes</small>
             </div>
         </div>
     </div>
@@ -71,10 +76,10 @@
             <div class="card-body">
                 <div class="d-flex align-items-center mb-2">
                     <span class="badge bg-success-lt me-2"><i class="ti ti-currency-dollar"></i></span>
-                    <div class="subheader">Total Revenue</div>
+                    <div class="subheader">Faturamento Total</div>
                 </div>
-                <div class="h1 mb-0">${{ "%.0f"|format(billing_stats.get('total_revenue', 0)) }}</div>
-                <small class="text-warning">${{ "%.0f"|format(billing_stats.get('unpaid_amount', 0)) }} unpaid</small>
+                <div class="h1 mb-0">R$ {{ "%.2f"|format(billing_stats.get('total_revenue', 0)|float)|replace('.', ',') }}</div>
+                <small class="text-warning">R$ {{ "%.2f"|format(billing_stats.get('unpaid_amount', 0)|float)|replace('.', ',') }} a receber</small>
             </div>
         </div>
     </div>
@@ -83,10 +88,10 @@
             <div class="card-body">
                 <div class="d-flex align-items-center mb-2">
                     <span class="badge bg-info-lt me-2"><i class="ti ti-users"></i></span>
-                    <div class="subheader">Active Customers</div>
+                    <div class="subheader">Clientes Ativos</div>
                 </div>
                 <div class="h1 mb-0">{{ billing_stats.get('total_customers', 0) }}</div>
-                <small class="text-success">+{{ billing_stats.get('new_customers_month', 0) }} this month</small>
+                <small class="text-success">+{{ billing_stats.get('new_customers_month', 0) }} este mês</small>
             </div>
         </div>
     </div>
@@ -95,10 +100,10 @@
             <div class="card-body">
                 <div class="d-flex align-items-center mb-2">
                     <span class="badge bg-warning-lt me-2"><i class="ti ti-alert-triangle"></i></span>
-                    <div class="subheader">Overdue Bills</div>
+                    <div class="subheader">Faturas Vencidas</div>
                 </div>
                 <div class="h1 mb-0">{{ (overdue_bills|length) if overdue_bills else 0 }}</div>
-                <small class="text-danger">Needs attention</small>
+                <small class="text-danger">Atenção necessária</small>
             </div>
         </div>
     </div>
@@ -109,17 +114,17 @@
     <div class="col-sm-6 col-lg-3 mb-3">
         <div class="card">
             <div class="card-header">
-                <h3 class="card-title"><i class="ti ti-user-plus me-2"></i>Customer Management</h3>
+                <h3 class="card-title"><i class="ti ti-user-plus me-2"></i>Gestão de Clientes</h3>
             </div>
             <div class="card-body">
-                <p class="text-secondary">View customer database, add new customers, or search existing records.</p>
+                <p class="text-secondary">Visualize a base de clientes, cadastre novos e faça buscas detalhadas.</p>
             </div>
             <div class="card-footer d-flex gap-2">
                 <a href="{{ url_for('main.customers') }}" class="btn btn-outline-primary">
-                    <i class="ti ti-users me-1"></i>View All
+                    <i class="ti ti-users me-1"></i>Ver Todos
                 </a>
                 <a href="{{ url_for('main.new_customer') }}" class="btn btn-accent">
-                    <i class="ti ti-plus me-1"></i>Add New
+                    <i class="ti ti-plus me-1"></i>Cadastrar
                 </a>
             </div>
         </div>
@@ -127,22 +132,22 @@
     <div class="col-sm-6 col-lg-3 mb-3">
         <div class="card">
             <div class="card-header">
-                <h3 class="card-title"><i class="ti ti-tool me-2"></i>Work Orders</h3>
+                <h3 class="card-title"><i class="ti ti-tool me-2"></i>Ordens de Serviço</h3>
             </div>
             <div class="card-body">
-                <p class="text-secondary">Manage repair work orders, track progress, and create new service requests.</p>
+                <p class="text-secondary">Gerencie ordens de serviço, acompanhe o progresso e crie novos atendimentos.</p>
             </div>
             <div class="card-footer d-flex gap-2">
                 {% if session.current_role == 'technician' %}
                 <a href="{{ url_for('technician.current_jobs') }}" class="btn btn-outline-success">
-                    <i class="ti ti-clipboard-list me-1"></i>Current Jobs
+                    <i class="ti ti-clipboard-list me-1"></i>Serviços Atuais
                 </a>
                 <a href="{{ url_for('technician.new_job') }}" class="btn btn-success">
-                    <i class="ti ti-plus me-1"></i>New Job
+                    <i class="ti ti-plus me-1"></i>Nova OS
                 </a>
                 {% else %}
                 <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline-success">
-                    <i class="ti ti-layout-dashboard me-1"></i>View Dashboard
+                    <i class="ti ti-layout-dashboard me-1"></i>Ver Painel
                 </a>
                 {% endif %}
             </div>
@@ -151,22 +156,22 @@
     <div class="col-sm-6 col-lg-3 mb-3">
         <div class="card">
             <div class="card-header">
-                <h3 class="card-title"><i class="ti ti-credit-card me-2"></i>Billing & Payments</h3>
+                <h3 class="card-title"><i class="ti ti-credit-card me-2"></i>Faturamento e Cobrança</h3>
             </div>
             <div class="card-body">
-                <p class="text-secondary">Process payments, manage billing records, and track outstanding balances.</p>
+                <p class="text-secondary">Processe pagamentos, gerencie recebimentos e acompanhe contas em aberto.</p>
             </div>
             <div class="card-footer d-flex gap-2">
                 {% if session.current_role in ('owner', 'admin') %}
                 <a href="{{ url_for('administrator.pay_bills') }}" class="btn btn-outline-info">
-                    <i class="ti ti-credit-card me-1"></i>Payments
+                    <i class="ti ti-credit-card me-1"></i>Pagamentos
                 </a>
                 <a href="{{ url_for('administrator.overdue_bills') }}" class="btn btn-warning">
-                    <i class="ti ti-alert-triangle me-1"></i>Overdue
+                    <i class="ti ti-alert-triangle me-1"></i>Vencidos
                 </a>
                 {% else %}
                 <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline-info">
-                    <i class="ti ti-info-circle me-1"></i>View Info
+                    <i class="ti ti-info-circle me-1"></i>Ver Detalhes
                 </a>
                 {% endif %}
             </div>
@@ -175,19 +180,19 @@
     <div class="col-sm-6 col-lg-3 mb-3">
         <div class="card">
             <div class="card-header">
-                <h3 class="card-title"><i class="ti ti-trending-up me-2"></i>Reports & Analytics</h3>
+                <h3 class="card-title"><i class="ti ti-trending-up me-2"></i>Relatórios e Métricas</h3>
             </div>
             <div class="card-body">
-                <p class="text-secondary">Generate detailed reports, view business analytics, and performance metrics.</p>
+                <p class="text-secondary">Gere relatórios gerenciais, visualize métricas do negócio e desempenho.</p>
             </div>
             <div class="card-footer d-flex gap-2">
                 {% if session.current_role in ('owner', 'admin') %}
                 <a href="{{ url_for('administrator.reports') }}" class="btn btn-outline-secondary">
-                    <i class="ti ti-file-text me-1"></i>View Reports
+                    <i class="ti ti-file-text me-1"></i>Relatórios
                 </a>
                 {% endif %}
                 <a href="#" class="btn btn-secondary">
-                    <i class="ti ti-download me-1"></i>Export Data
+                    <i class="ti ti-download me-1"></i>Exportar
                 </a>
             </div>
         </div>
@@ -199,7 +204,7 @@
     <div class="col-lg-6 mb-4">
         <div class="card">
             <div class="card-header">
-                <h3 class="card-title"><i class="ti ti-chart-line me-2"></i>Monthly Revenue</h3>
+                <h3 class="card-title"><i class="ti ti-chart-line me-2"></i>Faturamento Mensal</h3>
             </div>
             <div class="card-body">
                 <canvas id="monthlyRevenueChart"></canvas>
@@ -209,7 +214,7 @@
     <div class="col-lg-6 mb-4">
         <div class="card">
             <div class="card-header">
-                <h3 class="card-title"><i class="ti ti-chart-pie me-2"></i>Job Status Distribution</h3>
+                <h3 class="card-title"><i class="ti ti-chart-pie me-2"></i>Distribuição por Status de OS</h3>
             </div>
             <div class="card-body">
                 <canvas id="jobStatusChart"></canvas>
@@ -224,10 +229,10 @@
     <div class="col-lg-8 mb-4">
         <div class="card">
             <div class="card-header">
-                <h3 class="card-title"><i class="ti ti-clock me-2"></i>Recent Work Orders</h3>
+                <h3 class="card-title"><i class="ti ti-clock me-2"></i>Ordens de Serviço Recentes</h3>
                 <div class="card-actions">
                     <a href="{{ url_for('technician.current_jobs') if session.current_role == 'technician' else url_for('main.dashboard') }}" class="btn btn-sm btn-outline-primary">
-                        View All
+                        Ver Todas
                     </a>
                 </div>
             </div>
@@ -236,12 +241,12 @@
                 <table class="table table-vcenter card-table">
                     <thead>
                         <tr>
-                            <th>Job ID</th>
-                            <th>Customer</th>
-                            <th>Date</th>
+                            <th>Nº da OS</th>
+                            <th>Cliente</th>
+                            <th>Data</th>
                             <th>Status</th>
-                            <th>Amount</th>
-                            <th>Actions</th>
+                            <th>Valor</th>
+                            <th>Ações</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -259,22 +264,22 @@
                             <td><span class="text-secondary">{{ job.get('job_date', 'N/A') }}</span></td>
                             <td>
                                 {% if job.get('completed') %}
-                                <span class="badge bg-success"><i class="ti ti-circle-check me-1"></i>Completed</span>
+                                <span class="badge bg-success"><i class="ti ti-circle-check me-1"></i>Concluído</span>
                                 {% else %}
-                                <span class="badge bg-warning"><i class="ti ti-clock me-1"></i>In Progress</span>
+                                <span class="badge bg-warning"><i class="ti ti-clock me-1"></i>Em Andamento</span>
                                 {% endif %}
                             </td>
                             <td>
-                                <span class="fw-semibold">${{ "%.2f"|format(job.get('total_cost', 0)) }}</span>
+                                <span class="fw-semibold">R$ {{ "%.2f"|format(job.get('total_cost', 0)|float)|replace('.', ',') }}</span>
                                 {% if not job.get('paid') %}
-                                <br><small class="text-warning">Unpaid</small>
+                                <br><small class="text-warning">Pendente</small>
                                 {% endif %}
                             </td>
                             <td>
                                 <div class="d-flex gap-1">
-                                    <a href="{{ url_for('technician.job_detail', job_id=job.get('job_id', 0)) }}" class="btn btn-sm btn-outline-primary" title="View"><i class="ti ti-eye"></i></a>
+                                    <a href="{{ url_for('technician.job_detail', job_id=job.get('job_id', 0)) }}" class="btn btn-sm btn-outline-primary" title="Ver"><i class="ti ti-eye"></i></a>
                                     {% if not job.get('completed') %}
-                                    <a href="{{ url_for('technician.modify_job', job_id=job.get('job_id', 0)) }}" class="btn btn-sm btn-outline-success" title="Edit"><i class="ti ti-pencil"></i></a>
+                                    <a href="{{ url_for('technician.modify_job', job_id=job.get('job_id', 0)) }}" class="btn btn-sm btn-outline-success" title="Editar"><i class="ti ti-pencil"></i></a>
                                     {% endif %}
                                 </div>
                             </td>
@@ -286,11 +291,11 @@
             {% else %}
             <div class="empty">
                 <div class="empty-icon"><i class="ti ti-inbox"></i></div>
-                <p class="empty-title">No Recent Work Orders</p>
-                <p class="empty-subtitle text-secondary">Create a new work order to get started.</p>
+                <p class="empty-title">Nenhuma OS Recente</p>
+                <p class="empty-subtitle text-secondary">Cadastre uma nova ordem de serviço para começar.</p>
                 {% if session.current_role == 'technician' %}
                 <div class="empty-action">
-                    <a href="{{ url_for('technician.new_job') }}" class="btn btn-accent"><i class="ti ti-plus me-2"></i>Create New Job</a>
+                    <a href="{{ url_for('technician.new_job') }}" class="btn btn-accent"><i class="ti ti-plus me-2"></i>Nova OS</a>
                 </div>
                 {% endif %}
             </div>
@@ -302,10 +307,10 @@
     <div class="col-lg-4 mb-4">
         <div class="card">
             <div class="card-header">
-                <h3 class="card-title"><i class="ti ti-alert-triangle text-warning me-2"></i>Overdue Bills</h3>
+                <h3 class="card-title"><i class="ti ti-alert-triangle text-warning me-2"></i>Faturas Vencidas</h3>
                 <div class="card-actions">
                     {% if session.current_role in ('owner', 'admin') %}
-                    <a href="{{ url_for('administrator.overdue_bills') }}" class="btn btn-sm btn-outline-warning">View All</a>
+                    <a href="{{ url_for('administrator.overdue_bills') }}" class="btn btn-sm btn-outline-warning">Ver Todas</a>
                     {% endif %}
                 </div>
             </div>
@@ -315,16 +320,16 @@
                 <div class="d-flex justify-content-between align-items-center py-3 {% if not loop.last %}border-bottom{% endif %}">
                     <div>
                         <div class="fw-semibold">{{ bill.get('first_name', '') }} {{ bill.get('family_name', '') }}</div>
-                        <small class="text-secondary">Job #{{ bill.get('job_id', '') }}</small>
+                        <small class="text-secondary">OS #{{ bill.get('job_id', '') }}</small>
                         <br>
                         <small class="text-warning d-flex align-items-center gap-1">
-                            <i class="ti ti-clock"></i>{{ bill.get('days_overdue', 0) }} days overdue
+                            <i class="ti ti-clock"></i>{{ bill.get('days_overdue', 0) }} dias de atraso
                         </small>
                     </div>
                     <div class="text-end">
-                        <div class="fw-bold text-danger">${{ "%.2f"|format(bill.get('total_cost', 0)) }}</div>
+                        <div class="fw-bold text-danger">R$ {{ "%.2f"|format(bill.get('total_cost', 0)|float)|replace('.', ',') }}</div>
                         {% if session.current_role in ('owner', 'admin') %}
-                        <a href="{{ url_for('administrator.pay_single_bill', job_id=bill.get('job_id', 0)) }}" class="btn btn-sm btn-outline-success mt-1">Pay</a>
+                        <a href="{{ url_for('administrator.pay_single_bill', job_id=bill.get('job_id', 0)) }}" class="btn btn-sm btn-outline-success mt-1">Pagar</a>
                         {% endif %}
                     </div>
                 </div>
@@ -333,8 +338,8 @@
             {% else %}
             <div class="empty py-4">
                 <div class="empty-icon"><i class="ti ti-circle-check text-success"></i></div>
-                <p class="empty-title">All Bills Current</p>
-                <p class="empty-subtitle text-secondary">No overdue bills at this time.</p>
+                <p class="empty-title">Todas as Contas em Dia</p>
+                <p class="empty-subtitle text-secondary">Nenhuma fatura vencida no momento.</p>
             </div>
             {% endif %}
         </div>
@@ -348,7 +353,7 @@
         <img src="{{ url_for('static', filename='images/autobox11-logo.jpg') }}" alt="AutoBox 11" class="mb-4" style="height: 48px; width: auto;">
         <h1 class="h2 fw-bold mb-2">AutoBox 11</h1>
         <p class="text-secondary mb-4">
-            GestÃ£o da oficina em portuguÃªs: clientes, veÃ­culos, orÃ§amentos e ordens de serviÃ§o.
+            Gestão da oficina em português: clientes, veículos, orçamentos e ordens de serviço.
         </p>
         <div class="d-flex flex-wrap gap-2 entry-actions">
             <a href="{{ url_for('auth.login') }}" class="btn btn-accent">

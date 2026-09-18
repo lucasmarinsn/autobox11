@@ -1,17 +1,17 @@
 ﻿{% extends "base/layout.html" %}
 
-{% block title %}Novo orÃ§amento - AutoBox 11{% endblock %}
+{% block title %}Novo orçamento - AutoBox 11{% endblock %}
 
 {% block breadcrumb_items %}
     <li class="breadcrumb-item"><a href="{{ url_for('main.dashboard') }}">Painel</a></li>
-    <li class="breadcrumb-item"><a href="{{ url_for('estimates.list_estimates') }}">OrÃ§amentos</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('estimates.list_estimates') }}">Orçamentos</a></li>
     <li class="breadcrumb-item active">Novo</li>
 {% endblock %}
 
 {% block content %}
 <div class="mb-4">
-    <h1 class="h3 fw-bold mb-1">Novo orÃ§amento</h1>
-    <p class="text-muted mb-0">Informe reclamaÃ§Ã£o, diagnÃ³stico e itens de peÃ§a ou mÃ£o de obra.</p>
+    <h1 class="h3 fw-bold mb-1">Novo orçamento</h1>
+    <p class="text-muted mb-0">Informe reclamação, diagnóstico e itens de peça ou mão de obra.</p>
 </div>
 
 <form method="post" action="{{ url_for('estimates.create_estimate') }}" class="card">
@@ -21,7 +21,7 @@
             <div class="col-md-6">
                 <label class="form-label" for="customer_id">Cliente</label>
                 <select class="form-select" id="customer_id" name="customer_id" required>
-                    <option value="">Selecioneâ€¦</option>
+                    <option value="">Selecione…</option>
                     {% for c in customers %}
                     <option value="{{ c.customer_id }}" {% if selected_customer_id == c.customer_id %}selected{% endif %}>
                         {{ c.full_name }}
@@ -30,9 +30,9 @@
                 </select>
             </div>
             <div class="col-md-6">
-                <label class="form-label" for="vehicle_id">VeÃ­culo</label>
+                <label class="form-label" for="vehicle_id">Veículo</label>
                 <select class="form-select" id="vehicle_id" name="vehicle_id" required>
-                    <option value="">Selecioneâ€¦</option>
+                    <option value="">Selecione…</option>
                     {% for v in vehicles %}
                     <option value="{{ v.vehicle_id }}" {% if selected_vehicle_id == v.vehicle_id %}selected{% endif %}>
                         {{ v.display_label() }}
@@ -40,15 +40,15 @@
                     {% endfor %}
                 </select>
                 {% if not vehicles and selected_customer_id %}
-                <div class="form-hint">Cadastre um veÃ­culo para este cliente antes de orÃ§ar.</div>
+                <div class="form-hint">Cadastre um veículo para este cliente antes de orçar.</div>
                 {% endif %}
             </div>
             <div class="col-12">
-                <label class="form-label" for="complaint">ReclamaÃ§Ã£o</label>
+                <label class="form-label" for="complaint">Reclamação</label>
                 <textarea class="form-control" id="complaint" name="complaint" rows="2" required></textarea>
             </div>
             <div class="col-12">
-                <label class="form-label" for="diagnosis">DiagnÃ³stico</label>
+                <label class="form-label" for="diagnosis">Diagnóstico</label>
                 <textarea class="form-control" id="diagnosis" name="diagnosis" rows="2"></textarea>
             </div>
             <div class="col-md-3">
@@ -64,9 +64,9 @@
                 <thead>
                     <tr>
                         <th>Tipo</th>
-                        <th>DescriÃ§Ã£o</th>
+                        <th>Descrição</th>
                         <th>Qtd</th>
-                        <th>PreÃ§o unit.</th>
+                        <th>Preço unit.</th>
                         <th>Desconto</th>
                         <th>Custo est.</th>
                     </tr>
@@ -75,8 +75,8 @@
                     <tr>
                         <td>
                             <select class="form-select" name="item_type">
-                                <option value="labor">MÃ£o de obra</option>
-                                <option value="part">PeÃ§a</option>
+                                <option value="labor">Mão de obra</option>
+                                <option value="part">Peça</option>
                             </select>
                         </td>
                         <td><input class="form-control" name="item_description" required></td>
@@ -88,8 +88,8 @@
                     <tr>
                         <td>
                             <select class="form-select" name="item_type">
-                                <option value="part">PeÃ§a</option>
-                                <option value="labor">MÃ£o de obra</option>
+                                <option value="part">Peça</option>
+                                <option value="labor">Mão de obra</option>
                             </select>
                         </td>
                         <td><input class="form-control" name="item_description"></td>
@@ -104,7 +104,7 @@
     </div>
     <div class="card-footer d-flex justify-content-between">
         <a href="{{ url_for('estimates.list_estimates') }}" class="btn btn-outline-secondary">Cancelar</a>
-        <button type="submit" class="btn btn-accent">Salvar orÃ§amento</button>
+        <button type="submit" class="btn btn-accent">Salvar orçamento</button>
     </div>
 </form>
 {% endblock %}

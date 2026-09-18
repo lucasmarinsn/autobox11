@@ -1,6 +1,6 @@
-﻿{% extends "base/layout_with_sidebar.html" %}
+{% extends "base/layout_with_sidebar.html" %}
 {% block title %}
-Customer Management - Administrator Portal
+Gestão de Clientes - AutoBox 11
 {% endblock %}
 
 {% block admin_content %}
@@ -12,22 +12,22 @@ Customer Management - Administrator Portal
                 <div>
                     <h1 class="h3 mb-0 d-flex align-items-center gap-2">
                         <i class="ti ti-users text-primary"></i>
-                        Customer Management
+                        Gestão de Clientes
                     </h1>
-                    <p class="text-muted mb-0">Manage customers, schedule jobs, and track work orders</p>
+                    <p class="text-muted mb-0">Gerencie clientes, agende serviços e acompanhe ordens de trabalho</p>
                 </div>
                 <div class="d-flex gap-2">
                     <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#addCustomerModal">
                         <i class="ti ti-user-plus me-1"></i>
-                        Add Customer
+                        Adicionar Cliente
                     </button>
                     <button class="btn btn-accent" data-bs-toggle="modal" data-bs-target="#addServiceModal">
                         <i class="ti ti-settings me-1"></i>
-                        Add Service
+                        Adicionar Serviço
                     </button>
                     <button class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#addPartModal">
                         <i class="ti ti-puzzle me-1"></i>
-                        Add Part
+                        Adicionar Peça
                     </button>
                 </div>
             </div>
@@ -41,7 +41,7 @@ Customer Management - Administrator Portal
                 <div class="card-body">
                     <div class="d-flex align-items-center mb-2">
                         <span class="badge bg-primary-lt me-2"><i class="ti ti-users"></i></span>
-                        <div class="subheader">Total Customers</div>
+                        <div class="subheader">Total de Clientes</div>
                     </div>
                     <div class="h1 mb-0">{{ customers|length }}</div>
                 </div>
@@ -52,7 +52,7 @@ Customer Management - Administrator Portal
                 <div class="card-body">
                     <div class="d-flex align-items-center mb-2">
                         <span class="badge bg-success-lt me-2"><i class="ti ti-briefcase"></i></span>
-                        <div class="subheader">Total Jobs</div>
+                        <div class="subheader">Total de Ordens</div>
                     </div>
                     <div class="h1 mb-0">{{ jobs|length }}</div>
                 </div>
@@ -63,7 +63,7 @@ Customer Management - Administrator Portal
                 <div class="card-body">
                     <div class="d-flex align-items-center mb-2">
                         <span class="badge bg-info-lt me-2"><i class="ti ti-settings"></i></span>
-                        <div class="subheader">Available Services</div>
+                        <div class="subheader">Serviços Cadastrados</div>
                     </div>
                     <div class="h1 mb-0">{{ services|length }}</div>
                 </div>
@@ -74,7 +74,7 @@ Customer Management - Administrator Portal
                 <div class="card-body">
                     <div class="d-flex align-items-center mb-2">
                         <span class="badge bg-warning-lt me-2"><i class="ti ti-puzzle"></i></span>
-                        <div class="subheader">Available Parts</div>
+                        <div class="subheader">Peças Cadastradas</div>
                     </div>
                     <div class="h1 mb-0">{{ parts|length }}</div>
                 </div>
@@ -89,7 +89,7 @@ Customer Management - Administrator Portal
                 <div class="card-header" style="background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%); color: white;">
                     <h5 class="card-title mb-0 d-flex align-items-center gap-2" style="color: white;">
                         <i class="ti ti-users"></i>
-                        Customer List & Job Scheduling
+                        Lista de Clientes & Agendamento de Serviços
                     </h5>
                 </div>
                 <div class="card-body p-4">
@@ -98,21 +98,21 @@ Customer Management - Administrator Portal
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <div class="row g-3">
                             <div class="col-md-3">
-                                <label class="form-label">Search By</label>
+                                <label class="form-label">Buscar Por</label>
                                 <select class="form-select" name="customer_search">
-                                    <option value="">Select field...</option>
-                                    <option value="first_name">First Name</option>
-                                    <option value="family_name">Family Name</option>
+                                    <option value="">Selecione o campo...</option>
+                                    <option value="first_name">Nome</option>
+                                    <option value="family_name">Sobrenome / Razão</option>
                                 </select>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">Search Text</label>
-                                <input type="text" class="form-control" name="search_text" placeholder="Enter search term...">
+                                <label class="form-label">Termo de Busca</label>
+                                <input type="text" class="form-control" name="search_text" placeholder="Digite o termo para buscar...">
                             </div>
                             <div class="col-md-3 d-flex align-items-end">
                                 <button class="btn btn-outline-primary w-100" type="submit">
                                     <i class="ti ti-search me-1"></i>
-                                    Search
+                                    Buscar
                                 </button>
                             </div>
                         </div>
@@ -125,12 +125,12 @@ Customer Management - Administrator Portal
                             <table class="table table-vcenter card-table">
                                 <thead class="table-light">
                                     <tr>
-                                        <th width="50">Select</th>
-                                        <th>Customer ID</th>
-                                        <th>Name</th>
-                                        <th>Email</th>
-                                        <th>Phone</th>
-                                        <th>Actions</th>
+                                        <th width="50">Sel.</th>
+                                        <th>ID</th>
+                                        <th>Nome</th>
+                                        <th>E-mail</th>
+                                        <th>Telefone</th>
+                                        <th>Ações</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -161,7 +161,7 @@ Customer Management - Administrator Portal
                                             </span>
                                         </td>
                                         <td>
-                                            <button type="button" class="btn btn-sm btn-outline-info">
+                                            <button type="button" class="btn btn-sm btn-outline-info" title="Visualizar">
                                                 <i class="ti ti-eye"></i>
                                             </button>
                                         </td>
@@ -173,13 +173,13 @@ Customer Management - Administrator Portal
                             <!-- Schedule Job Form -->
                             <div class="row mt-3">
                                 <div class="col-md-6">
-                                    <label class="form-label">Job Date</label>
+                                    <label class="form-label">Data do Serviço</label>
                                     <input type="date" class="form-control" name="job_date" min="{{ today }}" required>
                                 </div>
                                 <div class="col-md-6 d-flex align-items-end">
                                     <button type="submit" class="btn btn-accent w-100">
                                         <i class="ti ti-calendar-plus me-1"></i>
-                                        Schedule Job
+                                        Agendar Ordem de Serviço
                                     </button>
                                 </div>
                             </div>
@@ -197,7 +197,7 @@ Customer Management - Administrator Portal
                 <div class="card-header" style="background: var(--info); color: white;">
                     <h5 class="card-title mb-0 d-flex align-items-center gap-2" style="color: white;">
                         <i class="ti ti-briefcase"></i>
-                        Jobs Overview
+                        Visão Geral de Ordens
                     </h5>
                 </div>
                 <div class="card-body">
@@ -205,13 +205,13 @@ Customer Management - Administrator Portal
                         <table class="table table-vcenter card-table">
                             <thead class="table-light">
                                 <tr>
-                                    <th>Job ID</th>
-                                    <th>Customer</th>
-                                    <th>Job Date</th>
-                                    <th>Total Cost</th>
+                                    <th>OS #</th>
+                                    <th>Cliente</th>
+                                    <th>Data</th>
+                                    <th>Valor Total</th>
                                     <th>Status</th>
-                                    <th>Payment</th>
-                                    <th>Actions</th>
+                                    <th>Pagamento</th>
+                                    <th>Ações</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -236,18 +236,18 @@ Customer Management - Administrator Portal
                                         </span>
                                     </td>
                                     <td>
-                                        <span class="fw-bold text-success">${{ "%.2f"|format(job.total_cost|float) }}</span>
+                                        <span class="fw-bold text-success">R$ {{ "%.2f"|format(job.total_cost|float)|replace('.', ',') }}</span>
                                     </td>
                                     <td>
                                         {% if job.completed == 1 %}
                                             <span class="badge bg-success">
                                                 <i class="ti ti-circle-check me-1"></i>
-                                                Completed
+                                                Concluído
                                             </span>
                                         {% else %}
                                             <span class="badge bg-warning">
                                                 <i class="ti ti-clock me-1"></i>
-                                                In Progress
+                                                Em Andamento
                                             </span>
                                         {% endif %}
                                     </td>
@@ -255,17 +255,17 @@ Customer Management - Administrator Portal
                                         {% if job.paid == 1 %}
                                             <span class="badge bg-success">
                                                 <i class="ti ti-credit-card me-1"></i>
-                                                Paid
+                                                Pago
                                             </span>
                                         {% else %}
                                             <span class="badge bg-danger">
                                                 <i class="ti ti-alert-triangle me-1"></i>
-                                                Unpaid
+                                                Pendente
                                             </span>
                                         {% endif %}
                                     </td>
                                     <td>
-                                        <a href="{{ url_for('technician.modify_job', job_id=job.job_id) }}" class="btn btn-sm btn-outline-primary">
+                                        <a href="{{ url_for('technician.modify_job', job_id=job.job_id) }}" class="btn btn-sm btn-outline-primary" title="Editar">
                                             <i class="ti ti-pencil"></i>
                                         </a>
                                     </td>
@@ -287,7 +287,7 @@ Customer Management - Administrator Portal
             <div class="modal-header">
                 <h5 class="modal-title d-flex align-items-center gap-2">
                     <i class="ti ti-user-plus"></i>
-                    Add New Customer
+                    Adicionar Novo Cliente
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
@@ -296,28 +296,28 @@ Customer Management - Administrator Portal
                 <div class="modal-body">
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label">First Name</label>
-                            <input type="text" class="form-control" name="first_name" placeholder="Enter first name">
+                            <label class="form-label">Nome</label>
+                            <input type="text" class="form-control" name="first_name" placeholder="Digite o primeiro nome">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Family Name *</label>
-                            <input type="text" class="form-control" name="family_name" required placeholder="Enter family name">
+                            <label class="form-label">Sobrenome / Razão Social *</label>
+                            <input type="text" class="form-control" name="family_name" required placeholder="Digite o sobrenome">
                         </div>
                         <div class="col-12">
-                            <label class="form-label">Email *</label>
-                            <input type="email" class="form-control" name="email" required placeholder="Enter email address">
+                            <label class="form-label">E-mail *</label>
+                            <input type="email" class="form-control" name="email" required placeholder="cliente@exemplo.com">
                         </div>
                         <div class="col-12">
-                            <label class="form-label">Phone *</label>
-                            <input type="tel" class="form-control" name="phone" required placeholder="Enter phone number">
+                            <label class="form-label">Telefone / WhatsApp *</label>
+                            <input type="tel" class="form-control" name="phone" required placeholder="(11) 99999-9999">
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
                     <button type="submit" class="btn btn-success">
                         <i class="ti ti-plus me-1"></i>
-                        Add Customer
+                        Salvar Cliente
                     </button>
                 </div>
             </form>
@@ -332,7 +332,7 @@ Customer Management - Administrator Portal
             <div class="modal-header">
                 <h5 class="modal-title d-flex align-items-center gap-2">
                     <i class="ti ti-settings"></i>
-                    Add New Service
+                    Adicionar Novo Serviço
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
@@ -341,34 +341,34 @@ Customer Management - Administrator Portal
                 <div class="modal-body">
                     <div class="row g-3">
                         <div class="col-12">
-                            <label class="form-label">Service Name *</label>
-                            <input type="text" class="form-control" name="service_name" required placeholder="Enter service name">
+                            <label class="form-label">Nome do Serviço *</label>
+                            <input type="text" class="form-control" name="service_name" required placeholder="Ex.: Alinhamento e Balanceamento">
                         </div>
                         <div class="col-12">
-                            <label class="form-label">Service Cost *</label>
+                            <label class="form-label">Valor do Serviço *</label>
                             <div class="input-group">
-                                <span class="input-group-text">$</span>
-                                <input type="number" class="form-control" name="service_cost" step="0.01" min="0" required placeholder="0.00">
+                                <span class="input-group-text">R$</span>
+                                <input type="number" class="form-control" name="service_cost" step="0.01" min="0" required placeholder="0,00">
                             </div>
                         </div>
                     </div>
 
                     <!-- Current Services -->
                     <div class="mt-4">
-                        <h6 class="text-muted">Current Services</h6>
+                        <h6 class="text-muted">Serviços Cadastrados</h6>
                         <div class="table-responsive">
                             <table class="table table-sm">
                                 <thead>
                                     <tr>
-                                        <th>Service</th>
-                                        <th>Cost</th>
+                                        <th>Serviço</th>
+                                        <th>Valor</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     {% for service in services %}
                                     <tr>
                                         <td>{{ service.service_name }}</td>
-                                        <td>${{ "%.2f"|format(service.cost|float) }}</td>
+                                        <td>R$ {{ "%.2f"|format(service.cost|float)|replace('.', ',') }}</td>
                                     </tr>
                                     {% endfor %}
                                 </tbody>
@@ -377,10 +377,10 @@ Customer Management - Administrator Portal
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
                     <button type="submit" class="btn btn-accent">
                         <i class="ti ti-plus me-1"></i>
-                        Add Service
+                        Salvar Serviço
                     </button>
                 </div>
             </form>
@@ -395,7 +395,7 @@ Customer Management - Administrator Portal
             <div class="modal-header">
                 <h5 class="modal-title d-flex align-items-center gap-2">
                     <i class="ti ti-puzzle"></i>
-                    Add New Part
+                    Adicionar Nova Peça
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
@@ -404,34 +404,34 @@ Customer Management - Administrator Portal
                 <div class="modal-body">
                     <div class="row g-3">
                         <div class="col-12">
-                            <label class="form-label">Part Name *</label>
-                            <input type="text" class="form-control" name="part_name" required placeholder="Enter part name">
+                            <label class="form-label">Nome da Peça *</label>
+                            <input type="text" class="form-control" name="part_name" required placeholder="Ex.: Filtro de Combustível">
                         </div>
                         <div class="col-12">
-                            <label class="form-label">Part Cost *</label>
+                            <label class="form-label">Custo da Peça *</label>
                             <div class="input-group">
-                                <span class="input-group-text">$</span>
-                                <input type="number" class="form-control" name="part_cost" step="0.01" min="0" required placeholder="0.00">
+                                <span class="input-group-text">R$</span>
+                                <input type="number" class="form-control" name="part_cost" step="0.01" min="0" required placeholder="0,00">
                             </div>
                         </div>
                     </div>
 
                     <!-- Current Parts -->
                     <div class="mt-4">
-                        <h6 class="text-muted">Current Parts</h6>
+                        <h6 class="text-muted">Peças Cadastradas</h6>
                         <div class="table-responsive">
                             <table class="table table-sm">
                                 <thead>
                                     <tr>
-                                        <th>Part</th>
-                                        <th>Cost</th>
+                                        <th>Peça</th>
+                                        <th>Custo</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     {% for part in parts %}
                                     <tr>
                                         <td>{{ part.part_name }}</td>
-                                        <td>${{ "%.2f"|format(part.cost|float) }}</td>
+                                        <td>R$ {{ "%.2f"|format(part.cost|float)|replace('.', ',') }}</td>
                                     </tr>
                                     {% endfor %}
                                 </tbody>
@@ -440,10 +440,10 @@ Customer Management - Administrator Portal
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
                     <button type="submit" class="btn btn-warning">
                         <i class="ti ti-plus me-1"></i>
-                        Add Part
+                        Salvar Peça
                     </button>
                 </div>
             </form>

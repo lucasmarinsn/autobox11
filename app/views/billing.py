@@ -35,12 +35,12 @@ def checkout():
     """Create a Stripe Checkout session and redirect"""
     tenant_id = getattr(g, 'current_tenant_id', None)
     if not tenant_id:
-        flash('No organization selected.', 'error')
+        flash('Nenhuma organização selecionada.', 'error')
         return redirect(url_for('billing.plans'))
 
     price_id = request.form.get('price_id')
     if not price_id:
-        flash('Please select a plan.', 'error')
+        flash('Por favor, selecione um plano.', 'error')
         return redirect(url_for('billing.plans'))
 
     success_url = url_for('billing.success', _external=True) + '?session_id={CHECKOUT_SESSION_ID}'
@@ -71,7 +71,7 @@ def portal():
     """Redirect to Stripe Billing Portal"""
     tenant_id = getattr(g, 'current_tenant_id', None)
     if not tenant_id:
-        flash('No organization selected.', 'error')
+        flash('Nenhuma organização selecionada.', 'error')
         return redirect(url_for('billing.plans'))
 
     return_url = url_for('billing.plans', _external=True)

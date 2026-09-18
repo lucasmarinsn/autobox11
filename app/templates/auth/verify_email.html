@@ -1,6 +1,6 @@
-﻿{% extends "base/layout.html" %}
+{% extends "base/layout.html" %}
 
-{% block title %}Verify Email - AutoBox 11{% endblock %}
+{% block title %}Verificar E-mail - AutoBox 11{% endblock %}
 
 {% block breadcrumb %}{% endblock %}
 
@@ -34,17 +34,17 @@
                     <i class="ti ti-mail-check" style="font-size: 2rem;"></i>
                 </div>
 
-                <h2 class="fw-bold mb-3">Verify Your Email</h2>
+                <h2 class="fw-bold mb-3">Verifique seu E-mail</h2>
                 <p class="text-muted mb-4">
-                    Enter your email and the 6-digit verification code we sent you.
+                    Digite seu e-mail e o código de verificação de 6 dígitos que enviamos para você.
                 </p>
 
                 <div id="verify-message" class="alert d-none mb-3"></div>
 
                 <form id="standaloneVerifyForm">
                     <div class="mb-3 text-start">
-                        <label for="verify-email" class="form-label">Email</label>
-                        <input type="email" class="form-control" id="verify-email" placeholder="you@example.com" required>
+                        <label for="verify-email" class="form-label">E-mail</label>
+                        <input type="email" class="form-control" id="verify-email" placeholder="seuemail@exemplo.com" required>
                     </div>
 
                     <div class="otp-inputs mb-4">
@@ -57,18 +57,18 @@
                     </div>
 
                     <button type="submit" id="verifyBtn" class="btn btn-accent w-100 py-3 fw-semibold mb-3">
-                        <i class="ti ti-check me-2"></i>Verify Email
+                        <i class="ti ti-check me-2"></i>Verificar E-mail
                     </button>
                 </form>
 
                 <p class="text-muted text-sm mb-0">
-                    Didn't receive the code?
-                    <a href="#" id="resendBtn" class="text-primary text-decoration-none fw-semibold">Resend code</a>
+                    Não recebeu o código?
+                    <a href="#" id="resendBtn" class="text-primary text-decoration-none fw-semibold">Reenviar código</a>
                 </p>
 
                 <div class="mt-3">
                     <a href="{{ url_for('auth.login') }}" class="text-muted text-decoration-none text-sm">
-                        <i class="ti ti-arrow-left me-1"></i>Back to sign in
+                        <i class="ti ti-arrow-left me-1"></i>Voltar para o login
                     </a>
                 </div>
             </div>
@@ -121,26 +121,26 @@ document.addEventListener('DOMContentLoaded', function() {
         const btn = document.getElementById('verifyBtn');
 
         if (!email || otp.length !== 6) {
-            showMsg('Please enter your email and the 6-digit code.', 'error');
+            showMsg('Por favor, informe seu e-mail e o código de 6 dígitos.', 'error');
             return;
         }
 
         if (!window.neonAuth) {
-            showMsg('Authentication service not configured.', 'error');
+            showMsg('Serviço de autenticação não configurado.', 'error');
             return;
         }
 
         btn.disabled = true;
-        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Verifying...';
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Verificando...';
 
         try {
             await window.neonAuth.verifyEmail(email, otp);
-            showMsg('Email verified! Redirecting to sign in...', 'success');
+            showMsg('E-mail verificado com sucesso! Redirecionando para o login...', 'success');
             setTimeout(() => { window.location.href = '{{ url_for("auth.login") }}'; }, 1500);
         } catch (error) {
-            showMsg(error.message || 'Verification failed. Please try again.', 'error');
+            showMsg(error.message || 'Falha na verificação. Por favor, tente novamente.', 'error');
             btn.disabled = false;
-            btn.innerHTML = '<i class="ti ti-check me-2"></i>Verify Email';
+            btn.innerHTML = '<i class="ti ti-check me-2"></i>Verificar E-mail';
         }
     });
 
@@ -148,29 +148,29 @@ document.addEventListener('DOMContentLoaded', function() {
     document.getElementById('resendBtn').addEventListener('click', async function(e) {
         e.preventDefault();
         const email = document.getElementById('verify-email').value.trim();
-        if (!email) { showMsg('Please enter your email first.', 'error'); return; }
+        if (!email) { showMsg('Por favor, informe seu e-mail primeiro.', 'error'); return; }
         if (!window.neonAuth || resendCooldown > 0) return;
 
-        this.textContent = 'Sending...';
+        this.textContent = 'Enviando...';
         this.style.pointerEvents = 'none';
         try {
             await window.neonAuth.resendOtp(email);
-            showMsg('A new code has been sent.', 'success');
+            showMsg('Um novo código foi enviado.', 'success');
             resendCooldown = 60;
             const tick = setInterval(() => {
                 resendCooldown--;
-                document.getElementById('resendBtn').textContent = 'Resend code (' + resendCooldown + 's)';
+                document.getElementById('resendBtn').textContent = 'Reenviar código (' + resendCooldown + 's)';
                 if (resendCooldown <= 0) {
                     clearInterval(tick);
-                    document.getElementById('resendBtn').textContent = 'Resend code';
+                    document.getElementById('resendBtn').textContent = 'Reenviar código';
                     document.getElementById('resendBtn').style.pointerEvents = '';
                     document.getElementById('resendBtn').style.opacity = '';
                 }
             }, 1000);
             this.style.opacity = '0.6';
         } catch (error) {
-            showMsg('Failed to resend code.', 'error');
-            this.textContent = 'Resend code';
+            showMsg('Falha ao reenviar o código.', 'error');
+            this.textContent = 'Reenviar código';
             this.style.pointerEvents = '';
         }
     });

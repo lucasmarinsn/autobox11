@@ -46,7 +46,7 @@ def current_jobs(page=1, per_page=10):
 
     except Exception as e:
         logger.error(f"Failed to get current work orders: {e}")
-        flash('Failed to load work orders', 'error')
+        flash('Não foi possível carregar as ordens de serviço', 'error')
         return render_template('technician/current_jobs.html',
                              jobs=[],
                              page=1,
@@ -67,7 +67,7 @@ def job_detail(job_id):
         job_details = job_service.get_job_details(job_id)
 
         if not job_details:
-            flash('Work order does not exist', 'error')
+            flash('Ordem de serviço não encontrada', 'error')
             return redirect(url_for('technician.current_jobs'))
 
         return render_template('technician/job_detail.html',
@@ -75,7 +75,7 @@ def job_detail(job_id):
 
     except Exception as e:
         logger.error(f"Failed to get work order details (ID: {job_id}): {e}")
-        flash('Failed to load work order details', 'error')
+        flash('Não foi possível carregar os detalhes da ordem de serviço', 'error')
         return redirect(url_for('technician.current_jobs'))
 
 
@@ -91,11 +91,11 @@ def modify_job(job_id):
         job_details = job_service.get_job_details(job_id)
 
         if not job_details:
-            flash('Work order does not exist', 'error')
+            flash('Ordem de serviço não encontrada', 'error')
             return redirect(url_for('technician.current_jobs'))
 
         if job_details.get('job_completed'):
-            flash('Cannot modify completed work order', 'warning')
+            flash('Não é possível modificar uma ordem de serviço já concluída', 'warning')
             return redirect(url_for('technician.job_detail', job_id=job_id))
 
         return render_template('technician/modify_job.html',
@@ -103,7 +103,7 @@ def modify_job(job_id):
 
     except Exception as e:
         logger.error(f"Failed to load work order modification page (ID: {job_id}): {e}")
-        flash('Failed to load modification page', 'error')
+        flash('Não foi possível carregar a página de modificação da OS', 'error')
         return redirect(url_for('technician.current_jobs'))
 
 
@@ -119,17 +119,17 @@ def add_service_to_job(job_id):
         quantity = request.form.get('quantity', type=int)
 
         if not service_id or not validate_positive_integer(service_id):
-            flash('Please select a valid service', 'error')
+            flash('Por favor, selecione um serviço válido', 'error')
             return redirect(url_for('technician.modify_job', job_id=job_id))
 
         if not quantity or not validate_positive_integer(quantity):
-            flash('Please enter a valid quantity', 'error')
+            flash('Por favor, informe uma quantidade válida', 'error')
             return redirect(url_for('technician.modify_job', job_id=job_id))
 
         success, errors = job_service.add_service_to_job(job_id, service_id, quantity)
 
         if success:
-            flash('Service added successfully!', 'success')
+            flash('Serviço adicionado com sucesso!', 'success')
         else:
             for error in errors:
                 flash(error, 'error')
@@ -138,7 +138,7 @@ def add_service_to_job(job_id):
 
     except Exception as e:
         logger.error(f"Failed to add service: {e}")
-        flash('Failed to add service, please try again later', 'error')
+        flash('Falha ao adicionar serviço. Tente novamente mais tarde.', 'error')
         return redirect(url_for('technician.modify_job', job_id=job_id))
 
 
@@ -154,17 +154,17 @@ def add_part_to_job(job_id):
         quantity = request.form.get('quantity', type=int)
 
         if not part_id or not validate_positive_integer(part_id):
-            flash('Please select a valid part', 'error')
+            flash('Por favor, selecione uma peça válida', 'error')
             return redirect(url_for('technician.modify_job', job_id=job_id))
 
         if not quantity or not validate_positive_integer(quantity):
-            flash('Please enter a valid quantity', 'error')
+            flash('Por favor, informe uma quantidade válida', 'error')
             return redirect(url_for('technician.modify_job', job_id=job_id))
 
         success, errors = job_service.add_part_to_job(job_id, part_id, quantity)
 
         if success:
-            flash('Part added successfully!', 'success')
+            flash('Peça adicionada com sucesso!', 'success')
         else:
             for error in errors:
                 flash(error, 'error')
@@ -173,7 +173,7 @@ def add_part_to_job(job_id):
 
     except Exception as e:
         logger.error(f"Failed to add part: {e}")
-        flash('Failed to add part, please try again later', 'error')
+        flash('Falha ao adicionar peça. Tente novamente mais tarde.', 'error')
         return redirect(url_for('technician.modify_job', job_id=job_id))
 
 
@@ -188,7 +188,7 @@ def complete_job(job_id):
         success, errors = job_service.mark_job_as_completed(job_id)
 
         if success:
-            flash('Work order marked as completed!', 'success')
+            flash('Ordem de serviço concluída com sucesso!', 'success')
             return redirect(url_for('technician.job_detail', job_id=job_id))
         else:
             for error in errors:
@@ -197,7 +197,7 @@ def complete_job(job_id):
 
     except Exception as e:
         logger.error(f"Failed to mark work order as completed: {e}")
-        flash('Failed to mark as completed, please try again later', 'error')
+        flash('Falha ao concluir ordem de serviço. Tente novamente mais tarde.', 'error')
         return redirect(url_for('technician.modify_job', job_id=job_id))
 
 
@@ -217,7 +217,7 @@ def new_job():
 
     except Exception as e:
         logger.error(f"Failed to load new work order page: {e}")
-        flash('Failed to load page', 'error')
+        flash('Não foi possível carregar a página', 'error')
         return redirect(url_for('technician.current_jobs'))
 
 
@@ -233,14 +233,14 @@ def create_job():
         job_date_str = sanitize_input(request.form.get('job_date', ''))
 
         if not customer_id or not validate_positive_integer(customer_id):
-            flash('Please select a valid customer', 'error')
+            flash('Por favor, selecione um cliente válido', 'error')
             customers = customer_service.get_all_customers()
             return render_template('technician/new_job.html',
                                  customers=customers,
                                  min_date=date.today().isoformat())
 
         if not job_date_str or not validate_date(job_date_str):
-            flash('Please enter a valid work date', 'error')
+            flash('Por favor, informe uma data válida', 'error')
             customers = customer_service.get_all_customers()
             return render_template('technician/new_job.html',
                                  customers=customers,
@@ -251,7 +251,7 @@ def create_job():
         success, errors, job = job_service.create_job(customer_id, job_date)
 
         if success:
-            flash('Work order created successfully!', 'success')
+            flash('Ordem de serviço criada com sucesso!', 'success')
             return redirect(url_for('technician.modify_job', job_id=job.job_id))
         else:
             for error in errors:
@@ -263,7 +263,7 @@ def create_job():
 
     except Exception as e:
         logger.error(f"Failed to create work order: {e}")
-        flash('Failed to create work order, please try again later', 'error')
+        flash('Falha ao criar ordem de serviço. Tente novamente mais tarde.', 'error')
         return redirect(url_for('technician.current_jobs'))
 
 
@@ -282,7 +282,7 @@ def services():
 
     except Exception as e:
         logger.error(f"Failed to get service list: {e}")
-        flash('Failed to load service list', 'error')
+        flash('Não foi possível carregar a lista de serviços', 'error')
         return render_template('technician/services.html',
                              services=[])
 
@@ -302,7 +302,7 @@ def parts():
 
     except Exception as e:
         logger.error(f"Failed to get parts list: {e}")
-        flash('Failed to load parts list', 'error')
+        flash('Não foi possível carregar a lista de peças', 'error')
         return render_template('technician/parts.html',
                              parts=[])
 
@@ -333,7 +333,7 @@ def dashboard():
 
     except Exception as e:
         logger.error(f"Technician dashboard loading failed: {e}")
-        flash('Failed to load dashboard', 'error')
+        flash('Não foi possível carregar o painel do técnico', 'error')
         return render_template('technician/dashboard.html',
                              job_stats={},
                              recent_jobs=[],

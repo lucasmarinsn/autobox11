@@ -1,20 +1,20 @@
 ﻿{% extends "base/layout.html" %}
 
-{% block title %}Ordens de serviÃ§o - AutoBox 11{% endblock %}
+{% block title %}Ordens de serviço - AutoBox 11{% endblock %}
 
 {% block breadcrumb_items %}
     <li class="breadcrumb-item"><a href="{{ url_for('main.dashboard') }}">Painel</a></li>
-    <li class="breadcrumb-item active">Ordens de serviÃ§o</li>
+    <li class="breadcrumb-item active">Ordens de serviço</li>
 {% endblock %}
 
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
-        <h1 class="h3 fw-bold mb-1">Ordens de serviÃ§o</h1>
-        <p class="text-muted mb-0">Acompanhe execuÃ§Ã£o, entrega e pagamentos.</p>
+        <h1 class="h3 fw-bold mb-1">Ordens de serviço</h1>
+        <p class="text-muted mb-0">Acompanhe execução, entrega e pagamentos.</p>
     </div>
     <a href="{{ url_for('work_orders.daily_report') }}" class="btn btn-outline-secondary">
-        <i class="ti ti-report-money me-1"></i>RelatÃ³rio do dia
+        <i class="ti ti-report-money me-1"></i>Relatório do dia
     </a>
 </div>
 
@@ -24,7 +24,7 @@
             <thead>
                 <tr>
                     <th>OS</th>
-                    <th>Cliente / veÃ­culo</th>
+                    <th>Cliente / veículo</th>
                     <th>Status</th>
                     <th class="text-end">Total</th>
                     <th class="text-end">Saldo</th>
@@ -36,7 +36,7 @@
                 <tr>
                     <td class="fw-semibold">#{{ wo.work_order_id }}</td>
                     <td>
-                        <div>{{ wo.customer.full_name if wo.customer else 'â€”' }}</div>
+                        <div>{{ wo.customer.full_name if wo.customer else '—' }}</div>
                         <div class="text-muted small">{{ wo.vehicle.display_label() if wo.vehicle else '' }}</div>
                     </td>
                     <td><span class="badge bg-secondary-lt">{{ wo.status_label }}</span></td>
@@ -50,7 +50,7 @@
                 {% else %}
                 <tr>
                     <td colspan="6" class="text-muted text-center py-4">
-                        Nenhuma ordem de serviÃ§o ainda. Converta um orÃ§amento aprovado.
+                        Nenhuma ordem de serviço ainda. Converta um orçamento aprovado.
                     </td>
                 </tr>
                 {% endfor %}

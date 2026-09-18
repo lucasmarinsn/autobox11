@@ -95,7 +95,7 @@ def save_step(step_number):
 
     except Exception as e:
         logger.error(f"Onboarding step {step_number} save failed: {e}")
-        flash('Failed to save settings. Please try again.', 'error')
+        flash('Falha ao salvar configurações. Por favor, tente novamente.', 'error')
         return redirect(url_for('onboarding.step', step_number=step_number))
 
 
@@ -105,7 +105,7 @@ def save_step(step_number):
 def complete():
     """Onboarding completion page"""
     tenant_id = session.get('current_tenant_id')
-    tenant_name = session.get('current_tenant_name', 'Your Organization')
+    tenant_name = session.get('current_tenant_name', 'Sua Organização')
     tenant_slug = session.get('current_tenant_slug', '')
 
     # Build summary with real data
@@ -158,7 +158,7 @@ def _save_services(tenant_id):
                     estimated_minutes = int(duration_str)
                 except ValueError:
                     # Try parsing "1 hour", "30 min", etc.
-                    if 'hour' in duration_str:
+                    if 'hour' in duration_str or 'hora' in duration_str:
                         estimated_minutes = int(float(duration_str.split()[0]) * 60)
                     elif 'min' in duration_str:
                         estimated_minutes = int(duration_str.split()[0])
@@ -167,13 +167,13 @@ def _save_services(tenant_id):
                 tenant_id=tenant_id,
                 service_name=service_name,
                 cost=float(cost),
-                category=category or 'General',
+                category=category or 'Geral',
                 estimated_duration_minutes=estimated_minutes,
                 is_active=True,
             )
             db.session.add(service)
             db.session.commit()
-            flash(f'Service "{service_name}" added!', 'success')
+            flash(f'Serviço "{service_name}" adicionado!', 'success')
         except (ValueError, Exception) as e:
             logger.error(f"Failed to add service during onboarding: {e}")
             db.session.rollback()
@@ -200,13 +200,13 @@ def _save_parts(tenant_id):
                 part_name=part_name,
                 cost=float(cost),
                 sku=sku or None,
-                category=category or 'General',
+                category=category or 'Geral',
                 supplier=supplier or None,
                 is_active=True,
             )
             db.session.add(part)
             db.session.commit()
-            flash(f'Part "{part_name}" added!', 'success')
+            flash(f'Peça "{part_name}" adicionada!', 'success')
         except (ValueError, Exception) as e:
             logger.error(f"Failed to add part during onboarding: {e}")
             db.session.rollback()
@@ -235,7 +235,7 @@ def _save_invitations(tenant_id):
                 invited_by_user_id=user_id,
             )
             if success:
-                flash(f'Invitation sent to {email}', 'success')
+                flash(f'Convite enviado para {email}', 'success')
             else:
                 for error in errors:
                     flash(f'{email}: {error}', 'warning')

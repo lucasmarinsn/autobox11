@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>OrÃ§amento AutoBox 11</title>
+    <title>Orçamento AutoBox 11</title>
     <link href="https://cdn.jsdelivr.net/npm/@tabler/core@1.4.0/dist/css/tabler.min.css" rel="stylesheet">
     <link href="{{ url_for('static', filename='css/operate.css') }}" rel="stylesheet">
 </head>
@@ -12,8 +12,8 @@
     <main class="container py-4" style="max-width: 720px;">
         <header class="mb-4 text-center">
             <img src="{{ url_for('static', filename='images/autobox11-logo.jpg') }}" alt="AutoBox 11" height="36">
-            <h1 class="h3 mt-2 mb-1">OrÃ§amento</h1>
-            <p class="text-muted mb-0">AutoBox 11 Â· aprovaÃ§Ã£o do cliente</p>
+            <h1 class="h3 mt-2 mb-1">Orçamento</h1>
+            <p class="text-muted mb-0">AutoBox 11 · aprovação do cliente</p>
         </header>
 
         {% with messages = get_flashed_messages(with_categories=true) %}
@@ -26,10 +26,10 @@
 
         <section class="card mb-3">
             <div class="card-body">
-                <div class="mb-2"><strong>VeÃ­culo:</strong> {{ estimate.vehicle.display_label() if estimate.vehicle else 'â€”' }}</div>
-                <div class="mb-2"><strong>ReclamaÃ§Ã£o:</strong> {{ estimate.complaint }}</div>
+                <div class="mb-2"><strong>Veículo:</strong> {{ estimate.vehicle.display_label() if estimate.vehicle else '—' }}</div>
+                <div class="mb-2"><strong>Reclamação:</strong> {{ estimate.complaint }}</div>
                 {% if estimate.diagnosis %}
-                <div><strong>DiagnÃ³stico:</strong> {{ estimate.diagnosis }}</div>
+                <div><strong>Diagnóstico:</strong> {{ estimate.diagnosis }}</div>
                 {% endif %}
             </div>
         </section>
@@ -37,8 +37,8 @@
         {% if decided %}
         <section class="card mb-3">
             <div class="card-body">
-                <p class="mb-2 fw-semibold">DecisÃ£o registrada</p>
-                <p class="text-muted mb-0">Status do orÃ§amento: {{ estimate.status_label }}</p>
+                <p class="mb-2 fw-semibold">Decisão registrada</p>
+                <p class="text-muted mb-0">Status do orçamento: {{ estimate.status_label }}</p>
             </div>
         </section>
         {% endif %}
@@ -52,7 +52,7 @@
                             <tr>
                                 <th>Item</th>
                                 <th class="text-end">Valor</th>
-                                <th>Sua decisÃ£o</th>
+                                <th>Sua decisão</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -67,7 +67,7 @@
                                     {% if decided %}
                                         {{ item.approval_label }}
                                     {% else %}
-                                    <div class="btn-group" role="group" aria-label="DecisÃ£o do item {{ item.estimate_item_id }}">
+                                    <div class="btn-group" role="group" aria-label="Decisão do item {{ item.estimate_item_id }}">
                                         <input type="radio" class="btn-check" name="decision_{{ item.estimate_item_id }}"
                                                id="ap_{{ item.estimate_item_id }}" value="approved" required>
                                         <label class="btn btn-outline-success btn-sm" for="ap_{{ item.estimate_item_id }}">Aprovar</label>
@@ -91,15 +91,15 @@
                 </div>
                 {% if not decided %}
                 <div class="card-footer">
-                    <button type="submit" class="btn btn-accent w-100">Confirmar decisÃ£o</button>
+                    <button type="submit" class="btn btn-accent w-100">Confirmar decisão</button>
                 </div>
                 {% endif %}
             </div>
         </form>
 
         <p class="text-center text-muted small mt-4 mb-0">
-            <a href="{{ url_for('estimates.public_estimate_print', token=token) }}">VersÃ£o para impressÃ£o</a>
-            Â· Powered by Turnfy
+            <a href="{{ url_for('estimates.public_estimate_print', token=token) }}">Versão para impressão</a>
+            · Powered by Turnfy
         </p>
     </main>
 </body>

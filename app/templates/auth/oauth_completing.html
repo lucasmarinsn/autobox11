@@ -1,6 +1,6 @@
-﻿{% extends "base/layout.html" %}
+{% extends "base/layout.html" %}
 
-{% block title %}Completing Sign In - AutoBox 11{% endblock %}
+{% block title %}Concluindo Login - AutoBox 11{% endblock %}
 
 {% block breadcrumb %}{% endblock %}
 
@@ -11,15 +11,15 @@
             <div class="card-body p-5">
                 <div class="mb-4">
                     <div class="spinner-border text-primary" role="status" id="loadingSpinner">
-                        <span class="visually-hidden">Loading...</span>
+                        <span class="visually-hidden">Carregando...</span>
                     </div>
                 </div>
-                <h3 class="fw-bold mb-2" id="statusTitle">Completing sign in...</h3>
-                <p class="text-muted" id="statusMessage">Please wait while we set up your session.</p>
+                <h3 class="fw-bold mb-2" id="statusTitle">Concluindo login...</h3>
+                <p class="text-muted" id="statusMessage">Aguarde enquanto preparamos sua sessão.</p>
 
                 <div id="errorActions" class="d-none mt-4">
                     <a href="{{ url_for('auth.login') }}" class="btn btn-accent">
-                        <i class="ti ti-arrow-left me-2"></i>Back to Sign In
+                        <i class="ti ti-arrow-left me-2"></i>Voltar para o Login
                     </a>
                 </div>
             </div>
@@ -38,7 +38,7 @@ document.addEventListener('DOMContentLoaded', async function() {
 
     function showError(message) {
         loadingSpinner.classList.add('d-none');
-        statusTitle.textContent = 'Sign in failed';
+        statusTitle.textContent = 'Falha no login';
         statusMessage.textContent = message;
         errorActions.classList.remove('d-none');
     }
@@ -56,7 +56,7 @@ document.addEventListener('DOMContentLoaded', async function() {
     // If there's a verifier, checkSessionVerifier in neon-auth.js will handle it.
     // Only proceed here if there's no verifier (this is the /auth/callback bridge).
     if (verifier) {
-        // Let checkSessionVerifier handle it â€” just wait
+        // Let checkSessionVerifier handle it — just wait
         return;
     }
 

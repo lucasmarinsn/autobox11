@@ -17,8 +17,8 @@
     <div>
         <h1 class="h3 fw-bold mb-2">{{ vehicle.display_label() }}</h1>
         <p class="text-muted mb-0">
-            {% if vehicle.year %}{{ vehicle.year }} Â· {% endif %}
-            {% if vehicle.color %}{{ vehicle.color }} Â· {% endif %}
+            {% if vehicle.year %}{{ vehicle.year }} · {% endif %}
+            {% if vehicle.color %}{{ vehicle.color }} · {% endif %}
             {% if vehicle.mileage is not none %}{{ vehicle.mileage }} km{% endif %}
         </p>
     </div>
@@ -33,7 +33,7 @@
 {% if vehicle.notes %}
 <div class="card mb-4">
     <div class="card-body">
-        <div class="subheader">ObservaÃ§Ãµes</div>
+        <div class="subheader">Observações</div>
         <p class="mb-0">{{ vehicle.notes }}</p>
     </div>
 </div>
@@ -41,13 +41,13 @@
 
 <div class="card">
     <div class="card-header">
-        <h3 class="card-title"><i class="ti ti-history me-1"></i>HistÃ³rico do veÃ­culo</h3>
+        <h3 class="card-title"><i class="ti ti-history me-1"></i>Histórico do veículo</h3>
     </div>
     <div class="empty">
         <div class="empty-icon"><i class="ti ti-file-text"></i></div>
-        <p class="empty-title">HistÃ³rico vazio</p>
+        <p class="empty-title">Histórico vazio</p>
         <p class="empty-subtitle text-secondary">
-            Nenhum orÃ§amento ou ordem de serviÃ§o registrado ainda para este veÃ­culo.
+            Nenhum orçamento ou ordem de serviço registrado ainda para este veículo.
         </p>
     </div>
 </div>

@@ -60,7 +60,7 @@ def dashboard():
 
     except Exception as e:
         logger.error(f"Administrator dashboard loading failed: {e}")
-        flash('Failed to load dashboard', 'error')
+        flash('Não foi possível carregar o painel administrativo', 'error')
         return render_template('administrator/dashboard.html',
                              job_stats={},
                              billing_stats={},
@@ -125,7 +125,7 @@ def customer_list(page=1, per_page=20):
 
     except Exception as e:
         logger.error(f"Customer management page loading failed: {e}")
-        flash('Failed to load customer list', 'error')
+        flash('Não foi possível carregar a lista de clientes', 'error')
         return render_template('administrator/customer_list.html',
                              customers=[],
                              page=1,
@@ -175,7 +175,7 @@ def billing_management():
 
     except Exception as e:
         logger.error(f"Billing management page loading failed: {e}")
-        flash('Failed to load billing management page', 'error')
+        flash('Não foi possível carregar a página de gerenciamento de cobrança', 'error')
         return render_template('administrator/billing.html',
                              bills=[],
                              filter_type='unpaid',
@@ -212,7 +212,7 @@ def overdue_bills():
 
     except Exception as e:
         logger.error(f"Overdue bills page loading failed: {e}")
-        flash('Failed to load overdue bills page', 'error')
+        flash('Não foi possível carregar a página de faturas vencidas', 'error')
         return render_template('administrator/overdue_bills.html',
                              overdue_bills=[],
                              total_overdue_amount=0,
@@ -248,7 +248,7 @@ def pay_bills():
 
     except Exception as e:
         logger.error(f"Payment processing page loading failed: {e}")
-        flash('Failed to load payment processing page', 'error')
+        flash('Não foi possível carregar a página de processamento de pagamentos', 'error')
         return render_template('administrator/pay_bills.html',
                              unpaid_bills=[],
                              customer_name='',
@@ -266,7 +266,7 @@ def pay_customer_bills(customer_id):
         success, errors, count = billing_service.mark_customer_bills_as_paid(customer_id)
 
         if success:
-            flash(f'Successfully marked {count} bills as paid!', 'success')
+            flash(f'{count} fatura(s) marcada(s) como paga(s) com sucesso!', 'success')
         else:
             for error in errors:
                 flash(error, 'error')
@@ -275,7 +275,7 @@ def pay_customer_bills(customer_id):
 
     except Exception as e:
         logger.error(f"Failed to mark customer bills as paid: {e}")
-        flash('Failed to mark payment, please try again later', 'error')
+        flash('Não foi possível registrar o pagamento. Tente novamente mais tarde.', 'error')
         return redirect(url_for('administrator.customer_list'))
 
 
@@ -290,7 +290,7 @@ def pay_single_bill(job_id):
         success, errors = billing_service.mark_job_as_paid(job_id)
 
         if success:
-            flash('Bill has been marked as paid!', 'success')
+            flash('Fatura marcada como paga com sucesso!', 'success')
         else:
             for error in errors:
                 flash(error, 'error')
@@ -304,7 +304,7 @@ def pay_single_bill(job_id):
 
     except Exception as e:
         logger.error(f"Failed to mark bill as paid: {e}")
-        flash('Failed to mark payment, please try again later', 'error')
+        flash('Não foi possível registrar o pagamento. Tente novamente mais tarde.', 'error')
         return redirect(url_for('administrator.pay_bills'))
 
 
@@ -353,7 +353,7 @@ def reports():
 
     except Exception as e:
         logger.error(f"Reports page loading failed: {e}")
-        flash('Failed to load reports', 'error')
+        flash('Não foi possível carregar os relatórios', 'error')
         return render_template('administrator/reports.html',
                              report_data={})
 
@@ -488,12 +488,12 @@ def org_settings():
 
     tenant_id = session.get('current_tenant_id') or getattr(g, 'current_tenant_id', None)
     if not tenant_id:
-        flash('No organization selected', 'error')
+        flash('Nenhuma organização selecionada', 'error')
         return redirect(url_for('main.dashboard'))
 
     tenant = Tenant.find_by_id(tenant_id)
     if not tenant:
-        flash('Organization not found', 'error')
+        flash('Organização não encontrada', 'error')
         return redirect(url_for('main.dashboard'))
 
     if request.method == 'POST':
@@ -510,16 +510,16 @@ def org_settings():
                     settings['tax_rate'] = float(tax_rate)
                 except ValueError:
                     pass
-            settings['currency'] = sanitize_input(request.form.get('currency', 'USD'))
+            settings['currency'] = sanitize_input(request.form.get('currency', 'BRL'))
             tenant.settings = settings
 
             session['current_tenant_name'] = tenant.name
             db.session.commit()
-            flash('Organization settings updated!', 'success')
+            flash('Configurações da organização atualizadas com sucesso!', 'success')
         except Exception as e:
             logger.error(f"Failed to update org settings: {e}")
             db.session.rollback()
-            flash('Failed to update settings', 'error')
+            flash('Falha ao atualizar configurações', 'error')
 
     return render_template('administrator/org_settings.html', tenant=tenant)
 
@@ -542,7 +542,7 @@ def team_members():
 
     tenant_id = session.get('current_tenant_id') or getattr(g, 'current_tenant_id', None)
     if not tenant_id:
-        flash('No organization selected', 'error')
+        flash('Nenhuma organização selecionada', 'error')
         return redirect(url_for('main.dashboard'))
 
     try:
@@ -574,7 +574,7 @@ def team_members():
 
     except Exception as e:
         logger.error(f"Failed to load team members: {e}")
-        flash('Failed to load team members', 'error')
+        flash('Não foi possível carregar os membros da equipe', 'error')
         return render_template('administrator/team_members.html',
                              members=[],
                              available_roles=[])
@@ -591,7 +591,7 @@ def invite_team_member():
 
     tenant_id = session.get('current_tenant_id') or getattr(g, 'current_tenant_id', None)
     if not tenant_id:
-        flash('No organization selected', 'error')
+        flash('Nenhuma organização selecionada', 'error')
         return redirect(url_for('main.dashboard'))
 
     email = sanitize_input(request.form.get('email', ''))
@@ -599,7 +599,7 @@ def invite_team_member():
     user_id = session.get('user_id')
 
     if not email:
-        flash('Email is required', 'error')
+        flash('O e-mail é obrigatório', 'error')
         return redirect(url_for('administrator.team_members'))
 
     tenant_service = TenantService()
@@ -611,7 +611,7 @@ def invite_team_member():
     )
 
     if success:
-        flash(f'Invitation sent to {email}!', 'success')
+        flash(f'Convite enviado com sucesso para {email}!', 'success')
     else:
         for error in errors:
             flash(error, 'error')
@@ -632,6 +632,7 @@ def service_catalog():
     """Service catalog management"""
 
     from app.models.service import Service
+    from app.utils.validators import validate_service_data
     from app.extensions import db
 
     tenant_id = session.get('current_tenant_id') or getattr(g, 'current_tenant_id', None)
@@ -661,11 +662,11 @@ def service_catalog():
                     )
                     db.session.add(service)
                     db.session.commit()
-                    flash(f'Service "{data["service_name"]}" added!', 'success')
+                    flash(f'Serviço "{data["service_name"]}" adicionado com sucesso!', 'success')
                 except Exception as e:
                     logger.error(f"Failed to add service: {e}")
                     db.session.rollback()
-                    flash('Failed to add service', 'error')
+                    flash('Falha ao adicionar serviço', 'error')
 
         elif action == 'toggle':
             service_id = request.form.get('service_id', type=int)
@@ -674,8 +675,8 @@ def service_catalog():
                 if service:
                     service.is_active = not service.is_active
                     db.session.commit()
-                    status = 'activated' if service.is_active else 'deactivated'
-                    flash(f'Service {status}!', 'success')
+                    status = 'ativado' if service.is_active else 'desativado'
+                    flash(f'Serviço {status} com sucesso!', 'success')
 
         return redirect(url_for('administrator.service_catalog'))
 
@@ -686,7 +687,7 @@ def service_catalog():
         return render_template('administrator/service_catalog.html', services=services)
     except Exception as e:
         logger.error(f"Failed to load service catalog: {e}")
-        flash('Failed to load service catalog', 'error')
+        flash('Não foi possível carregar o catálogo de serviços', 'error')
         return render_template('administrator/service_catalog.html', services=[])
 
 
@@ -733,11 +734,11 @@ def parts_catalog():
                     )
                     db.session.add(part)
                     db.session.commit()
-                    flash(f'Part "{data["part_name"]}" added!', 'success')
+                    flash(f'Peça "{data["part_name"]}" adicionada com sucesso!', 'success')
                 except Exception as e:
                     logger.error(f"Failed to add part: {e}")
                     db.session.rollback()
-                    flash('Failed to add part', 'error')
+                    flash('Falha ao adicionar peça', 'error')
 
         elif action == 'toggle':
             part_id = request.form.get('part_id', type=int)
@@ -746,8 +747,8 @@ def parts_catalog():
                 if part:
                     part.is_active = not part.is_active
                     db.session.commit()
-                    status = 'activated' if part.is_active else 'deactivated'
-                    flash(f'Part {status}!', 'success')
+                    status = 'ativada' if part.is_active else 'desativada'
+                    flash(f'Peça {status} com sucesso!', 'success')
 
         return redirect(url_for('administrator.parts_catalog'))
 
@@ -758,7 +759,7 @@ def parts_catalog():
         return render_template('administrator/parts_catalog.html', parts=parts)
     except Exception as e:
         logger.error(f"Failed to load parts catalog: {e}")
-        flash('Failed to load parts catalog', 'error')
+        flash('Não foi possível carregar o catálogo de peças', 'error')
         return render_template('administrator/parts_catalog.html', parts=[])
 
 
@@ -801,7 +802,7 @@ def inventory():
 
     except Exception as e:
         logger.error(f"Failed to load inventory: {e}")
-        flash('Failed to load inventory', 'error')
+        flash('Não foi possível carregar o estoque', 'error')
         return render_template('administrator/inventory.html',
                              inventory_items=[],
                              recent_transactions=[],
@@ -825,13 +826,13 @@ def inventory_adjust():
     notes = sanitize_input(request.form.get('notes', ''))
 
     if not inventory_id or adjustment is None:
-        flash('Invalid adjustment data', 'error')
+        flash('Dados de ajuste inválidos', 'error')
         return redirect(url_for('administrator.inventory'))
 
     try:
         item = Inventory.find_by_id(inventory_id)
         if not item:
-            flash('Inventory item not found', 'error')
+            flash('Item do estoque não encontrado', 'error')
             return redirect(url_for('administrator.inventory'))
 
         # Update quantity
@@ -847,12 +848,12 @@ def inventory_adjust():
         )
         transaction.save()
 
-        flash(f'Inventory adjusted by {adjustment:+d} units', 'success')
+        flash(f'Estoque ajustado em {adjustment:+d} unidades com sucesso!', 'success')
 
     except Exception as e:
         logger.error(f"Failed to adjust inventory: {e}")
         db.session.rollback()
-        flash('Failed to adjust inventory', 'error')
+        flash('Falha ao ajustar estoque', 'error')
 
     return redirect(url_for('administrator.inventory'))
 
@@ -885,7 +886,7 @@ def subscription_management():
 
     except Exception as e:
         logger.error(f"Failed to load subscription info: {e}")
-        flash('Failed to load subscription information', 'error')
+        flash('Não foi possível carregar as informações da assinatura', 'error')
         return render_template('administrator/subscription.html',
                              tenant=None,
                              subscription=None)

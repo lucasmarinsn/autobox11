@@ -1,6 +1,6 @@
-﻿{% extends "base/layout.html" %}
+{% extends "base/layout.html" %}
 
-{% block title %}No Organization - AutoBox 11{% endblock %}
+{% block title %}Nenhuma Organização - AutoBox 11{% endblock %}
 
 {% block breadcrumb %}{% endblock %}
 
@@ -13,21 +13,21 @@
                     <i class="ti ti-building" style="font-size: 2rem;"></i>
                 </div>
 
-                <h2 class="fw-bold mb-3">No Organization Yet</h2>
+                <h2 class="fw-bold mb-3">Nenhuma Organização Vinculada</h2>
                 <p class="text-muted mb-4">
-                    You're not a member of any organization. Create your own organization to get started, or wait for an administrator to invite you.
+                    Você ainda não é membro de nenhuma organização. Crie a sua própria organização para começar ou aguarde o convite de um administrador.
                 </p>
 
                 <a href="{{ url_for('auth.register_organization') }}" class="btn btn-accent btn-lg w-100 mb-3">
-                    <i class="ti ti-building-plus me-2"></i>Create Organization
+                    <i class="ti ti-building-plus me-2"></i>Criar Organização
                 </a>
 
                 <div class="mt-4 p-3 bg-light rounded text-start">
                     <h6 class="text-muted mb-2 d-flex align-items-center gap-2">
-                        <i class="ti ti-clock"></i>Waiting for an invitation?
+                        <i class="ti ti-clock"></i>Aguardando um convite?
                     </h6>
                     <p class="text-muted text-sm mb-0">
-                        Se a sua oficina jÃ¡ usa a AutoBox 11, peÃ§a ao administrador para convidÃ¡-lo. Depois do convite, entre novamente para acessar o painel.
+                        Se a sua oficina já usa a AutoBox 11, peça ao administrador para convidá-lo. Depois do convite, entre novamente para acessar o painel.
                     </p>
                 </div>
 
@@ -35,7 +35,7 @@
                     <form method="POST" action="{{ url_for('auth.logout') }}" class="d-inline">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="btn btn-link text-muted text-decoration-none text-sm p-0 align-baseline">
-                            <i class="ti ti-logout me-1"></i>Sign out
+                            <i class="ti ti-logout me-1"></i>Sair
                         </button>
                     </form>
                 </div>

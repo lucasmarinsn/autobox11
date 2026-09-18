@@ -1,6 +1,6 @@
-﻿{% extends "base/layout.html" %}
+{% extends "base/layout.html" %}
 
-{% block title %}Select Organization - AutoBox 11{% endblock %}
+{% block title %}Selecionar Organização - AutoBox 11{% endblock %}
 
 {% block breadcrumb %}{% endblock %}
 
@@ -62,8 +62,8 @@
                 <!-- Header -->
                 <div class="text-center mb-5">
                     <img src="{{ url_for('static', filename='images/autobox11-logo.jpg') }}" alt="AutoBox 11" style="height: 72px; width: 72px; border-radius: 12px;" class="mb-3">
-                    <h1 class="h2 fw-bold mb-2">Select Organization</h1>
-                    <p class="text-muted">Choose which organization you want to work in</p>
+                    <h1 class="h2 fw-bold mb-2">Selecionar Organização</h1>
+                    <p class="text-muted">Escolha a organização em que deseja trabalhar</p>
                 </div>
 
                 <!-- Tenant Cards -->
@@ -76,8 +76,11 @@
                                     <div class="rounded-circle bg-primary bg-opacity-10 p-2">
                                         <i class="ti ti-building text-primary" style="font-size: 1.5rem;"></i>
                                     </div>
-                                    <span class="business-badge {% if tenant.business_type == 'Auto Repair' %}badge-auto-repair{% elif tenant.business_type == 'Parts Seller' %}badge-parts-seller{% else %}badge-both{% endif %}">
-                                        {{ tenant.business_type }}
+                                    <span class="business-badge {% if tenant.business_type in ('Auto Repair', 'Oficina Mecânica') %}badge-auto-repair{% elif tenant.business_type in ('Parts Seller', 'Autopeças') %}badge-parts-seller{% else %}badge-both{% endif %}">
+                                        {% if tenant.business_type == 'Auto Repair' %}Oficina Mecânica
+                                        {% elif tenant.business_type == 'Parts Seller' %}Autopeças
+                                        {% elif tenant.business_type == 'both' %}Oficina e Autopeças
+                                        {% else %}{{ tenant.business_type }}{% endif %}
                                     </span>
                                 </div>
 
@@ -85,13 +88,18 @@
 
                                 <div class="d-flex align-items-center text-muted mb-4">
                                     <i class="ti ti-shield me-2"></i>
-                                    <span class="text-sm">{{ tenant.role }}</span>
+                                    <span class="text-sm">
+                                        {% if tenant.role == 'admin' %}Administrador
+                                        {% elif tenant.role == 'technician' %}Técnico
+                                        {% elif tenant.role == 'owner' %}Proprietário
+                                        {% else %}{{ tenant.role }}{% endif %}
+                                    </span>
                                 </div>
 
                                 <div class="mt-auto">
                                     <a href="/org/{{ tenant.tenant_slug }}/dashboard" class="btn btn-accent w-100">
                                         <i class="ti ti-login me-2"></i>
-                                        Enter
+                                        Acessar
                                     </a>
                                 </div>
                             </div>
@@ -103,11 +111,11 @@
                 {% if not tenants %}
                 <div class="text-center py-5">
                     <i class="ti ti-inbox text-muted mb-3" style="font-size: 3rem;"></i>
-                    <h5 class="text-muted">No Organizations Found</h5>
-                    <p class="text-muted mb-4">You are not a member of any organization yet.</p>
+                    <h5 class="text-muted">Nenhuma organização encontrada</h5>
+                    <p class="text-muted mb-4">Você ainda não é membro de nenhuma organização.</p>
                     <a href="{{ url_for('main.index') }}" class="btn btn-accent">
                         <i class="ti ti-plus me-2"></i>
-                        Create Organization
+                        Criar Organização
                     </a>
                 </div>
                 {% endif %}

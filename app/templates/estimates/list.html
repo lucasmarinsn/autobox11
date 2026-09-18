@@ -1,20 +1,20 @@
 ﻿{% extends "base/layout.html" %}
 
-{% block title %}OrÃ§amentos - AutoBox 11{% endblock %}
+{% block title %}Orçamentos - AutoBox 11{% endblock %}
 
 {% block breadcrumb_items %}
     <li class="breadcrumb-item"><a href="{{ url_for('main.dashboard') }}">Painel</a></li>
-    <li class="breadcrumb-item active">OrÃ§amentos</li>
+    <li class="breadcrumb-item active">Orçamentos</li>
 {% endblock %}
 
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div>
-        <h1 class="h3 fw-bold mb-1">OrÃ§amentos</h1>
-        <p class="text-muted mb-0">Crie, envie e acompanhe aprovaÃ§Ãµes do cliente.</p>
+        <h1 class="h3 fw-bold mb-1">Orçamentos</h1>
+        <p class="text-muted mb-0">Crie, envie e acompanhe aprovações do cliente.</p>
     </div>
     <a href="{{ url_for('estimates.new_estimate') }}" class="btn btn-accent">
-        <i class="ti ti-plus me-2"></i>Novo orÃ§amento
+        <i class="ti ti-plus me-2"></i>Novo orçamento
     </a>
 </div>
 
@@ -24,7 +24,7 @@
             <thead>
                 <tr>
                     <th>#</th>
-                    <th>Cliente / veÃ­culo</th>
+                    <th>Cliente / veículo</th>
                     <th>Status</th>
                     <th class="text-end">Total</th>
                     <th></th>
@@ -35,7 +35,7 @@
                 <tr>
                     <td>{{ estimate.estimate_id }}</td>
                     <td>
-                        <div class="fw-semibold">{{ estimate.customer.full_name if estimate.customer else 'â€”' }}</div>
+                        <div class="fw-semibold">{{ estimate.customer.full_name if estimate.customer else '—' }}</div>
                         <div class="text-muted small">{{ estimate.vehicle.display_label() if estimate.vehicle else '' }}</div>
                     </td>
                     <td>{{ estimate.status_label }}</td>
@@ -46,7 +46,7 @@
                 </tr>
                 {% else %}
                 <tr>
-                    <td colspan="5" class="text-center text-muted py-4">Nenhum orÃ§amento cadastrado.</td>
+                    <td colspan="5" class="text-center text-muted py-4">Nenhum orçamento cadastrado.</td>
                 </tr>
                 {% endfor %}
             </tbody>

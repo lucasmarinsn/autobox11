@@ -355,7 +355,7 @@ def invitations():
     from app.middleware.tenant import reload_authorization_context
 
     if not reload_authorization_context(require_tenant=False):
-        flash('Please log in first', 'warning')
+        flash('Por favor, faça login primeiro', 'warning')
         return redirect(url_for('auth.login'))
 
     from app.services.tenant_service import TenantService
@@ -396,7 +396,7 @@ def accept_invitation(membership_id):
         membership = TenantMembership.find_by_id(membership_id)
         if membership:
             auth_service.establish_tenant_session(user_id, membership.tenant_id)
-        flash('Invitation accepted! Welcome to the team.', 'success')
+        flash('Convite aceito! Bem-vindo(a) à equipe.', 'success')
         return redirect(url_for('main.dashboard'))
     else:
         for error in errors:
@@ -421,7 +421,7 @@ def decline_invitation(membership_id):
     success, errors = tenant_service.decline_invitation(membership_id, user_id)
 
     if success:
-        flash('Invitation declined.', 'info')
+        flash('Convite recusado.', 'info')
     else:
         for error in errors:
             flash(error, 'error')
@@ -439,7 +439,7 @@ def select_tenant():
     from app.middleware.tenant import reload_authorization_context
 
     if not reload_authorization_context(require_tenant=False):
-        flash('Please log in first', 'warning')
+        flash('Por favor, faça login primeiro', 'warning')
         return redirect(url_for('auth.login'))
 
     from app.services.tenant_service import TenantService
@@ -455,7 +455,7 @@ def select_tenant():
     if len(tenants) == 1:
         tenant = tenants[0]
         if not auth_service.establish_tenant_session(user_id, tenant['tenant_id']):
-            flash('Unable to select organization', 'error')
+            flash('Não foi possível selecionar a organização', 'error')
             return redirect(url_for('auth.no_organization'))
         return redirect(url_for('main.dashboard'))
 
@@ -473,7 +473,7 @@ def switch_tenant():
 
     tenant_slug = request.form.get('tenant_slug') or (request.get_json(silent=True) or {}).get('tenant_slug')
     if not tenant_slug:
-        flash('No organization specified', 'error')
+        flash('Nenhuma organização informada', 'error')
         return redirect(url_for('auth.select_tenant'))
 
     from app.services.tenant_service import TenantService
@@ -482,7 +482,7 @@ def switch_tenant():
 
     tenant = Tenant.find_by_slug(tenant_slug)
     if not tenant or tenant.status not in Tenant.OPERATIONAL_STATUSES:
-        flash('Organization not found', 'error')
+        flash('Organização não encontrada', 'error')
         return redirect(url_for('auth.select_tenant'))
 
     tenant_service = TenantService()
@@ -492,14 +492,14 @@ def switch_tenant():
     tenant_data = next((t for t in user_tenants if t['slug'] == tenant_slug), None)
 
     if not tenant_data:
-        flash('You are not a member of this organization', 'error')
+        flash('Você não é membro desta organização', 'error')
         return redirect(url_for('auth.select_tenant'))
 
     if not auth_service.establish_tenant_session(user_id, tenant_data['tenant_id']):
-        flash('Unable to switch organization', 'error')
+        flash('Não foi possível alternar de organização', 'error')
         return redirect(url_for('auth.select_tenant'))
 
-    flash(f'Switched to {tenant_data["name"]}', 'success')
+    flash(f'Alternado para {tenant_data["name"]}', 'success')
     return redirect(url_for('main.dashboard'))
 
 
@@ -511,7 +511,7 @@ def register_organization():
     from app.services.auth_service import AuthService
 
     if not reload_authorization_context(require_tenant=False):
-        flash('Please log in first', 'warning')
+        flash('Por favor, faça login primeiro', 'warning')
         return redirect(url_for('auth.login'))
 
     if request.method == 'GET':
@@ -527,7 +527,7 @@ def register_organization():
     address = sanitize_input(request.form.get('address', ''))
 
     if not name or len(name) < 2:
-        flash('Organization name must be at least 2 characters', 'error')
+        flash('O nome da organização deve ter pelo menos 2 caracteres', 'error')
         return render_template('auth/register_organization.html')
 
     tenant_service = TenantService()
@@ -545,10 +545,10 @@ def register_organization():
 
     if success:
         if not auth_service.establish_tenant_session(user_id, tenant.tenant_id):
-            flash('Organization created but session could not be established', 'error')
+            flash('Organização criada, mas não foi possível iniciar a sessão', 'error')
             return redirect(url_for('auth.select_tenant'))
 
-        flash(f'Organization "{tenant.name}" created successfully!', 'success')
+        flash(f'Organização "{tenant.name}" criada com sucesso!', 'success')
         return redirect(url_for('onboarding.step', step_number=1))
     else:
         for error in errors:

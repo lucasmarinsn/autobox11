@@ -21,7 +21,7 @@
             {% if action == 'edit' %}Editar cliente{% else %}Novo cliente{% endif %}
         </h1>
         <p class="text-muted mb-0">
-            Cadastre pessoa fÃ­sica ou jurÃ­dica com telefone e WhatsApp.
+            Cadastre pessoa física ou jurídica com telefone e WhatsApp.
         </p>
     </div>
     <a href="{{ url_for('main.customers') }}" class="btn btn-outline-secondary">
@@ -46,14 +46,14 @@
                         <div class="col-md-4">
                             <label class="form-label fw-medium">Tipo <span class="text-danger">*</span></label>
                             <select class="form-select" name="person_type" required>
-                                <option value="pf" {% if person_type == 'pf' %}selected{% endif %}>Pessoa fÃ­sica</option>
-                                <option value="pj" {% if person_type == 'pj' %}selected{% endif %}>Pessoa jurÃ­dica</option>
+                                <option value="pf" {% if person_type == 'pf' %}selected{% endif %}>Pessoa física</option>
+                                <option value="pj" {% if person_type == 'pj' %}selected{% endif %}>Pessoa jurídica</option>
                             </select>
                         </div>
                         <div class="col-md-8">
                             <label class="form-label fw-medium">CPF / CNPJ <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" name="document" required
-                                   placeholder="Somente nÃºmeros ou mÃ¡scara"
+                                   placeholder="Somente números ou máscara"
                                    value="{{ customer.document if customer else '' }}">
                         </div>
                         <div class="col-md-6">
@@ -63,9 +63,9 @@
                                    value="{{ customer.first_name if customer else '' }}">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-medium">Sobrenome / RazÃ£o social <span class="text-danger">*</span></label>
+                            <label class="form-label fw-medium">Sobrenome / Razão social <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" name="family_name" required
-                                   placeholder="Sobrenome ou razÃ£o social"
+                                   placeholder="Sobrenome ou razão social"
                                    value="{{ customer.family_name if customer else '' }}">
                         </div>
                         <div class="col-md-6">
@@ -77,13 +77,13 @@
                         <div class="col-md-3">
                             <label class="form-label fw-medium">Telefone <span class="text-danger">*</span></label>
                             <input type="tel" class="form-control" name="phone" required
-                                   placeholder="DDD + nÃºmero"
+                                   placeholder="DDD + número"
                                    value="{{ customer.phone if customer else '' }}">
                         </div>
                         <div class="col-md-3">
                             <label class="form-label fw-medium">WhatsApp</label>
                             <input type="tel" class="form-control" name="whatsapp"
-                                   placeholder="DDD + nÃºmero"
+                                   placeholder="DDD + número"
                                    value="{{ customer.whatsapp if customer else '' }}">
                         </div>
                     </div>

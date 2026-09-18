@@ -16,18 +16,18 @@
 </head>
 <body>
     <h1>AutoBox 11</h1>
-    <p class="muted">Ordem de serviÃ§o #{{ work_order.work_order_id }} Â· {{ work_order.status_label }}</p>
+    <p class="muted">Ordem de serviço #{{ work_order.work_order_id }} · {{ work_order.status_label }}</p>
     <p>
         <strong>{{ work_order.customer.full_name if work_order.customer else '' }}</strong><br>
         {{ work_order.vehicle.display_label() if work_order.vehicle else '' }}
     </p>
-    <p><strong>ReclamaÃ§Ã£o:</strong> {{ work_order.complaint }}</p>
-    <p><strong>DiagnÃ³stico:</strong> {{ work_order.diagnosis or 'â€”' }}</p>
+    <p><strong>Reclamação:</strong> {{ work_order.complaint }}</p>
+    <p><strong>Diagnóstico:</strong> {{ work_order.diagnosis or '—' }}</p>
     <table>
         <thead>
             <tr>
                 <th>Tipo</th>
-                <th>DescriÃ§Ã£o</th>
+                <th>Descrição</th>
                 <th class="num">Qtd</th>
                 <th class="num">Total</th>
             </tr>
@@ -44,9 +44,9 @@
         </tbody>
     </table>
     <p class="num"><strong>Total: R$ {{ "%.2f"|format(work_order.total_amount|float) }}</strong></p>
-    <p class="num">Pago: R$ {{ "%.2f"|format(work_order.amount_paid|float) }} Â· Saldo: R$ {{ "%.2f"|format(work_order.balance_due|float) }}</p>
+    <p class="num">Pago: R$ {{ "%.2f"|format(work_order.amount_paid|float) }} · Saldo: R$ {{ "%.2f"|format(work_order.balance_due|float) }}</p>
     <div class="footer">
-        Documento operacional AutoBox 11. NÃ£o substitui documento fiscal.<br>
+        Documento operacional AutoBox 11. Não substitui documento fiscal.<br>
         Powered by Turnfy
     </div>
 </body>

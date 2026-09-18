@@ -4,18 +4,18 @@
 
 {% block breadcrumb_items %}
     <li class="breadcrumb-item"><a href="{{ url_for('main.dashboard') }}">Painel</a></li>
-    <li class="breadcrumb-item"><a href="{{ url_for('work_orders.list_work_orders') }}">Ordens de serviÃ§o</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('work_orders.list_work_orders') }}">Ordens de serviço</a></li>
     <li class="breadcrumb-item active">#{{ work_order.work_order_id }}</li>
 {% endblock %}
 
 {% block content %}
 <div class="d-flex justify-content-between align-items-start mb-4 gap-3 flex-wrap">
     <div>
-        <h1 class="h3 fw-bold mb-1">Ordem de serviÃ§o #{{ work_order.work_order_id }}</h1>
+        <h1 class="h3 fw-bold mb-1">Ordem de serviço #{{ work_order.work_order_id }}</h1>
         <p class="text-muted mb-0">
             {{ work_order.customer.full_name if work_order.customer else '' }}
-            Â· {{ work_order.vehicle.display_label() if work_order.vehicle else '' }}
-            Â· {{ work_order.status_label }}
+            · {{ work_order.vehicle.display_label() if work_order.vehicle else '' }}
+            · {{ work_order.status_label }}
         </p>
     </div>
     <div class="d-flex gap-2 flex-wrap">
@@ -56,14 +56,14 @@
 <div class="row g-3 mb-4">
     <div class="col-lg-6">
         <div class="card h-100">
-            <div class="card-header"><strong>ReclamaÃ§Ã£o</strong></div>
+            <div class="card-header"><strong>Reclamação</strong></div>
             <div class="card-body">{{ work_order.complaint }}</div>
         </div>
     </div>
     <div class="col-lg-6">
         <div class="card h-100">
-            <div class="card-header"><strong>DiagnÃ³stico</strong></div>
-            <div class="card-body">{{ work_order.diagnosis or 'â€”' }}</div>
+            <div class="card-header"><strong>Diagnóstico</strong></div>
+            <div class="card-body">{{ work_order.diagnosis or '—' }}</div>
         </div>
     </div>
 </div>
@@ -75,7 +75,7 @@
             <thead>
                 <tr>
                     <th>Tipo</th>
-                    <th>DescriÃ§Ã£o</th>
+                    <th>Descrição</th>
                     <th class="text-end">Qtd</th>
                     <th class="text-end">Unit.</th>
                     <th class="text-end">Desc.</th>
@@ -101,13 +101,13 @@
 <div class="row g-3 mb-4">
     <div class="col-lg-6">
         <div class="card">
-            <div class="card-header"><strong>AvanÃ§ar status</strong></div>
+            <div class="card-header"><strong>Avançar status</strong></div>
             <div class="card-body">
                 {% if next_statuses %}
                 <form method="post" action="{{ url_for('work_orders.update_status', work_order_id=work_order.work_order_id) }}" class="row g-2 align-items-end">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <div class="col-md-7">
-                        <label class="form-label" for="status">PrÃ³ximo status</label>
+                        <label class="form-label" for="status">Próximo status</label>
                         <select class="form-select" id="status" name="status" required>
                             {% for code, label in next_statuses %}
                             <option value="{{ code }}">{{ label }}</option>
@@ -119,7 +119,7 @@
                     </div>
                 </form>
                 {% else %}
-                <p class="text-muted mb-0">Nenhuma transiÃ§Ã£o disponÃ­vel neste estado.</p>
+                <p class="text-muted mb-0">Nenhuma transição disponível neste estado.</p>
                 {% endif %}
                 {% if work_order.status_history %}
                 <hr>
@@ -138,7 +138,7 @@
     </div>
     <div class="col-lg-6">
         <div class="card">
-            <div class="card-header"><strong>Pagamento (Pix / dinheiro / cartÃ£o)</strong></div>
+            <div class="card-header"><strong>Pagamento (Pix / dinheiro / cartão)</strong></div>
             <div class="card-body">
                 {% if work_order.balance_due > 0 and work_order.status != 'cancelled' %}
                 <form method="post" action="{{ url_for('work_orders.register_payment', work_order_id=work_order.work_order_id) }}" class="row g-2">
@@ -156,7 +156,7 @@
                         </select>
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label" for="notes">ObservaÃ§Ã£o</label>
+                        <label class="form-label" for="notes">Observação</label>
                         <input class="form-control" id="notes" name="notes" maxlength="255">
                     </div>
                     <div class="col-12">
@@ -171,14 +171,14 @@
                 <ul class="list-unstyled mb-0 small">
                     {% for p in work_order.payments %}
                     <li class="mb-1">
-                        {{ p.method_label }} Â· R$ {{ "%.2f"|format(p.amount|float) }}
-                        Â· {{ p.paid_at.strftime('%d/%m/%Y %H:%M') if p.paid_at else '' }}
+                        {{ p.method_label }} · R$ {{ "%.2f"|format(p.amount|float) }}
+                        · {{ p.paid_at.strftime('%d/%m/%Y %H:%M') if p.paid_at else '' }}
                     </li>
                     {% endfor %}
                 </ul>
                 {% endif %}
                 <p class="small text-muted mt-3 mb-0">
-                    Registro operacional. NÃ£o substitui documento fiscal nem contabilidade.
+                    Registro operacional. Não substitui documento fiscal nem contabilidade.
                 </p>
             </div>
         </div>
@@ -186,7 +186,7 @@
 </div>
 
 <div class="card mb-4">
-    <div class="card-header"><strong>Checklist de entrada / saÃ­da</strong></div>
+    <div class="card-header"><strong>Checklist de entrada / saída</strong></div>
     <div class="card-body">
         <form method="post" action="{{ url_for('work_orders.save_checklist', work_order_id=work_order.work_order_id) }}" class="row g-2">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -194,7 +194,7 @@
                 <label class="form-label" for="phase">Fase</label>
                 <select class="form-select" id="phase" name="phase">
                     <option value="entry">Entrada</option>
-                    <option value="exit">SaÃ­da</option>
+                    <option value="exit">Saída</option>
                 </select>
             </div>
             <div class="col-md-2">
@@ -202,7 +202,7 @@
                 <input class="form-control" id="mileage" name="mileage" inputmode="numeric">
             </div>
             <div class="col-md-2">
-                <label class="form-label" for="fuel_level">CombustÃ­vel</label>
+                <label class="form-label" for="fuel_level">Combustível</label>
                 <input class="form-control" id="fuel_level" name="fuel_level" placeholder="meio">
             </div>
             <div class="col-md-3">
@@ -222,8 +222,8 @@
         {% for c in work_order.checklists %}
         <div class="small mb-2">
             <strong>{{ c.phase_label }}</strong>
-            Â· km {{ c.mileage if c.mileage is not none else 'â€”' }}
-            Â· combustÃ­vel {{ c.fuel_level or 'â€”' }}
+            · km {{ c.mileage if c.mileage is not none else '—' }}
+            · combustível {{ c.fuel_level or '—' }}
             {% if c.damages_notes %}<div>Avarias: {{ c.damages_notes }}</div>{% endif %}
             {% if c.belongings_notes %}<div>Objetos: {{ c.belongings_notes }}</div>{% endif %}
         </div>

@@ -1,8 +1,8 @@
-﻿<!-- Pagination Component -->
+<!-- Pagination Component -->
 {% if total_pages > 1 %}
-<nav aria-label="Page navigation" class="d-flex justify-content-between align-items-center">
+<nav aria-label="Navegação de páginas" class="d-flex justify-content-between align-items-center">
     <div class="text-muted">
-        Showing {{ ((page - 1) * per_page) + 1 }} - {{ [page * per_page, total]|min }} of {{ total }} items
+        Exibindo {{ ((page - 1) * per_page) + 1 }} - {{ [page * per_page, total]|min }} de {{ total }} itens
     </div>
 
     <ul class="pagination mb-0">

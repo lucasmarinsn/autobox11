@@ -1,6 +1,6 @@
-﻿{% extends "base/layout.html" %}
+{% extends "base/layout.html" %}
 
-{% block title %}Pending Invitations - AutoBox 11{% endblock %}
+{% block title %}Convites Pendentes - AutoBox 11{% endblock %}
 
 {% block breadcrumb %}{% endblock %}
 
@@ -13,8 +13,8 @@
                     <div class="rounded-circle bg-primary bg-opacity-10 p-3 d-inline-flex mb-3">
                         <i class="ti ti-mail-forward text-primary" style="font-size: 2rem;"></i>
                     </div>
-                    <h2 class="fw-bold mb-2">Pending Invitations</h2>
-                    <p class="text-muted">You have been invited to join the following organizations.</p>
+                    <h2 class="fw-bold mb-2">Convites Pendentes</h2>
+                    <p class="text-muted">Você foi convidado a participar das seguintes organizações.</p>
                 </div>
 
                 {% with messages = get_flashed_messages(with_categories=true) %}
@@ -41,9 +41,14 @@
                                     <div>
                                         <h6 class="fw-bold mb-1">{{ invite.tenant_name }}</h6>
                                         <div class="d-flex align-items-center gap-2 flex-wrap">
-                                            <span class="badge bg-primary bg-opacity-10 text-primary">{{ invite.role|title }}</span>
+                                            <span class="badge bg-primary bg-opacity-10 text-primary">
+                                                {% if invite.role == 'admin' %}Administrador
+                                                {% elif invite.role == 'technician' %}Técnico
+                                                {% elif invite.role == 'owner' %}Proprietário
+                                                {% else %}{{ invite.role|title }}{% endif %}
+                                            </span>
                                             {% if invite.invited_by %}
-                                            <small class="text-muted">Invited by {{ invite.invited_by }}</small>
+                                            <small class="text-muted">Convidado por {{ invite.invited_by }}</small>
                                             {% endif %}
                                         </div>
                                     </div>
@@ -53,13 +58,13 @@
                                 <form method="POST" action="{{ url_for('auth.accept_invitation', membership_id=invite.membership_id) }}" class="d-inline">
                                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                     <button type="submit" class="btn btn-accent btn-sm">
-                                        <i class="ti ti-check me-1"></i>Accept
+                                        <i class="ti ti-check me-1"></i>Aceitar
                                     </button>
                                 </form>
                                 <form method="POST" action="{{ url_for('auth.decline_invitation', membership_id=invite.membership_id) }}" class="d-inline">
                                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                     <button type="submit" class="btn btn-outline-secondary btn-sm">
-                                        <i class="ti ti-x me-1"></i>Decline
+                                        <i class="ti ti-x me-1"></i>Recusar
                                     </button>
                                 </form>
                             </div>
@@ -70,20 +75,20 @@
                 {% else %}
                 <div class="text-center py-4 mb-4">
                     <i class="ti ti-inbox text-muted mb-2" style="font-size: 48px;"></i>
-                    <p class="text-muted mb-0">No pending invitations.</p>
+                    <p class="text-muted mb-0">Nenhum convite pendente.</p>
                 </div>
                 {% endif %}
 
                 <div class="d-flex flex-column gap-2">
                     {% if has_active_tenants %}
                     <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline-primary w-100">
-                        <i class="ti ti-layout-dashboard me-2"></i>Go to Dashboard
+                        <i class="ti ti-layout-dashboard me-2"></i>Ir para o Painel
                     </a>
                     {% endif %}
 
                     {% if not invitations and not has_active_tenants %}
                     <a href="{{ url_for('auth.register_organization') }}" class="btn btn-accent w-100">
-                        <i class="ti ti-building-plus me-2"></i>Create Organization
+                        <i class="ti ti-building-plus me-2"></i>Criar Organização
                     </a>
                     {% endif %}
                 </div>
@@ -95,7 +100,7 @@
                     <form method="POST" action="{{ url_for('auth.logout') }}" class="d-inline">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="btn btn-link text-muted text-decoration-none text-sm p-0 align-baseline">
-                            <i class="ti ti-logout me-1"></i>Sign out
+                            <i class="ti ti-logout me-1"></i>Sair
                         </button>
                     </form>
                 </div>

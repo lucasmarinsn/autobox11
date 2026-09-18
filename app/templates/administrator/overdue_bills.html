@@ -1,13 +1,13 @@
-﻿{% extends "base/layout_with_sidebar.html" %}
+{% extends "base/layout_with_sidebar.html" %}
 {% block title %}
-Billing History & Overdue Bills - Administrator Portal
+Histórico Financeiro & Contas Vencidas - AutoBox 11
 {% endblock %}
 
 {% block breadcrumb_items %}
     <li class="breadcrumb-item">
-        <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('main.dashboard') }}">Painel Principal</a>
     </li>
-    <li class="breadcrumb-item active">Overdue Bills</li>
+    <li class="breadcrumb-item active">Contas Vencidas</li>
 {% endblock %}
 
 {% block admin_content %}
@@ -19,18 +19,18 @@ Billing History & Overdue Bills - Administrator Portal
                 <div>
                     <h1 class="h3 mb-0">
                         <i class="ti ti-clock text-primary me-2"></i>
-                        Billing History & Overdue Bills
+                        Histórico Financeiro & Contas Vencidas
                     </h1>
-                    <p class="text-muted mb-0">View billing history and manage overdue payments</p>
+                    <p class="text-muted mb-0">Visualize o histórico de cobranças e gerencie pagamentos em atraso</p>
                 </div>
                 <div class="d-flex gap-2">
                     <a href="{{ url_for('administrator.customer_list') }}" class="btn btn-outline-primary">
                         <i class="ti ti-users me-1"></i>
-                        Customer Management
+                        Gestão de Clientes
                     </a>
                     <a href="{{ url_for('administrator.pay_bills') }}" class="btn btn-outline-success">
                         <i class="ti ti-credit-card me-1"></i>
-                        Process Payments
+                        Processar Pagamentos
                     </a>
                 </div>
             </div>
@@ -47,7 +47,7 @@ Billing History & Overdue Bills - Administrator Portal
                             <i class="ti ti-alert-triangle text-warning" style="font-size: 2.5rem;"></i>
                         </div>
                         <div class="flex-grow-1 ms-3">
-                            <div class="small text-muted">Overdue Bills</div>
+                            <div class="small text-muted">Contas Vencidas</div>
                             <div class="h4 mb-0">
                                 {{ jobs|selectattr('overdue')|list|length if jobs else 0 }}
                             </div>
@@ -64,7 +64,7 @@ Billing History & Overdue Bills - Administrator Portal
                             <i class="ti ti-file-text text-info" style="font-size: 2.5rem;"></i>
                         </div>
                         <div class="flex-grow-1 ms-3">
-                            <div class="small text-muted">Total Bills</div>
+                            <div class="small text-muted">Total de Cobranças</div>
                             <div class="h4 mb-0">{{ jobs|length if jobs else 0 }}</div>
                         </div>
                     </div>
@@ -79,7 +79,7 @@ Billing History & Overdue Bills - Administrator Portal
                             <i class="ti ti-circle-check text-success" style="font-size: 2.5rem;"></i>
                         </div>
                         <div class="flex-grow-1 ms-3">
-                            <div class="small text-muted">Paid Bills</div>
+                            <div class="small text-muted">Contas Pagas</div>
                             <div class="h4 mb-0">
                                 {{ jobs|selectattr('paid')|list|length if jobs else 0 }}
                             </div>
@@ -96,12 +96,12 @@ Billing History & Overdue Bills - Administrator Portal
                             <i class="ti ti-currency-dollar text-success" style="font-size: 2.5rem;"></i>
                         </div>
                         <div class="flex-grow-1 ms-3">
-                            <div class="small text-muted">Total Revenue</div>
+                            <div class="small text-muted">Total Recebido</div>
                             <div class="h4 mb-0">
                                 {% if jobs %}
-                                    ${{ "%.2f"|format(jobs|selectattr('paid')|sum(attribute='total_cost')|float) }}
+                                    R$ {{ "%.2f"|format(jobs|selectattr('paid')|sum(attribute='total_cost')|float)|replace('.', ',') }}
                                 {% else %}
-                                    $0.00
+                                    R$ 0,00
                                 {% endif %}
                             </div>
                         </div>
@@ -118,16 +118,16 @@ Billing History & Overdue Bills - Administrator Portal
                 <div class="card-header bg-light">
                     <h5 class="card-title mb-0">
                         <i class="ti ti-filter me-2"></i>
-                        Filter Bills by Customer
+                        Filtrar Cobranças por Cliente
                     </h5>
                 </div>
                 <div class="card-body">
                     <form method="POST" action="/administrator_overdue_bills" class="row g-3">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <div class="col-md-8">
-                            <label class="form-label">Select Customer</label>
+                            <label class="form-label">Selecionar Cliente</label>
                             <select class="form-select" name="customer_choose_overduebill">
-                                <option value="">Show all bills...</option>
+                                <option value="">Exibir todas as cobranças...</option>
                                     {% for customer in customers %}
                                     <option value="{{ customer.customer_id }} {{ customer.first_name }} {{ customer.family_name }}"
                                             {% if selected_customer and customer.customer_id == selected_customer.customer_id %}selected{% endif %}>
@@ -139,7 +139,7 @@ Billing History & Overdue Bills - Administrator Portal
                         <div class="col-md-4 d-flex align-items-end">
                             <button class="btn btn-primary w-100" type="submit">
                                 <i class="ti ti-search me-1"></i>
-                                Apply Filter
+                                Filtrar
                             </button>
                         </div>
                     </form>
@@ -156,21 +156,21 @@ Billing History & Overdue Bills - Administrator Portal
                 <div class="card-header bg-info text-white">
                     <h5 class="card-title mb-0">
                         <i class="ti ti-user-circle me-2"></i>
-                        Customer Details
+                        Detalhes do Cliente
                     </h5>
                 </div>
                 <div class="card-body">
                     <div class="row">
                         <div class="col-md-6">
                             <div class="info-item">
-                                <label class="info-label">Customer Name</label>
+                                <label class="info-label">Nome do Cliente</label>
                                 <div class="info-value">
                                     <i class="ti ti-user me-2 text-primary"></i>
                                     {{ selected_customer.first_name }} {{ selected_customer.family_name }}
                                 </div>
                             </div>
                             <div class="info-item">
-                                <label class="info-label">Customer ID</label>
+                                <label class="info-label">ID do Cliente</label>
                                 <div class="info-value">
                                     <i class="ti ti-hash me-2 text-secondary"></i>
                                     {{ selected_customer.customer_id }}
@@ -179,14 +179,14 @@ Billing History & Overdue Bills - Administrator Portal
                         </div>
                         <div class="col-md-6">
                             <div class="info-item">
-                                <label class="info-label">Email</label>
+                                <label class="info-label">E-mail</label>
                                 <div class="info-value">
                                     <i class="ti ti-mail me-2 text-primary"></i>
                                     {{ selected_customer.email }}
                                 </div>
                             </div>
                             <div class="info-item">
-                                <label class="info-label">Phone</label>
+                                <label class="info-label">Telefone</label>
                                 <div class="info-value">
                                     <i class="ti ti-phone me-2 text-primary"></i>
                                     {{ selected_customer.phone }}
@@ -208,9 +208,9 @@ Billing History & Overdue Bills - Administrator Portal
                     <h5 class="card-title mb-0">
                         <i class="ti ti-file-text me-2"></i>
                         {% if selected_customer %}
-                            Bills for {{ selected_customer.first_name }} {{ selected_customer.family_name }}
+                            Cobranças de {{ selected_customer.first_name }} {{ selected_customer.family_name }}
                         {% else %}
-                            All Bills
+                            Todas as Cobranças
                         {% endif %}
                     </h5>
                 </div>
@@ -220,13 +220,13 @@ Billing History & Overdue Bills - Administrator Portal
                             <table class="table table-vcenter card-table">
                                 <thead class="table-light">
                                 <tr>
-                                    <th>Job ID</th>
-                                        <th>Customer</th>
-                                    <th>Job Date</th>
-                                        <th>Amount</th>
-                                        <th>Job Status</th>
-                                    <th>Payment Status</th>
-                                        <th>Actions</th>
+                                    <th>OS #</th>
+                                        <th>Cliente</th>
+                                    <th>Data</th>
+                                        <th>Valor</th>
+                                        <th>Status do Serviço</th>
+                                    <th>Status do Pagamento</th>
+                                        <th>Ações</th>
                                 </tr>
                                 </thead>
                                 <tbody>
@@ -251,18 +251,18 @@ Billing History & Overdue Bills - Administrator Portal
                                                     {{ job.job_date }}
                                                 </td>
                                                 <td>
-                                                    <span class="fw-bold text-success">${{ "%.2f"|format(job.total_cost|float) }}</span>
+                                                    <span class="fw-bold text-success">R$ {{ "%.2f"|format(job.total_cost|float)|replace('.', ',') }}</span>
                                                 </td>
                                                 <td>
                                                     {% if job.completed %}
                                                         <span class="badge bg-success">
                                                             <i class="ti ti-circle-check me-1"></i>
-                                                            Completed
+                                                            Concluído
                                                         </span>
                                                     {% else %}
                                                         <span class="badge bg-warning">
                                                             <i class="ti ti-clock me-1"></i>
-                                                            In Progress
+                                                            Em Andamento
                                                         </span>
                                                     {% endif %}
                                                 </td>
@@ -270,29 +270,29 @@ Billing History & Overdue Bills - Administrator Portal
                                                     {% if job.paid %}
                                                         <span class="badge bg-success">
                                                             <i class="ti ti-credit-card me-1"></i>
-                                                            Paid
+                                                            Pago
                                                         </span>
                                                     {% else %}
                                                         {% if job.overdue %}
                                                             <span class="badge bg-danger">
                                                                 <i class="ti ti-alert-triangle me-1"></i>
-                                                                Overdue
+                                                                Vencido
                                                             </span>
                                                         {% else %}
                                                             <span class="badge bg-warning">
                                                                 <i class="ti ti-clock me-1"></i>
-                                                                Pending
+                                                                Pendente
                                                             </span>
                                                         {% endif %}
                                                     {% endif %}
                                                 </td>
                                                 <td>
                                                     <div class="d-flex gap-2">
-                                                        <a href="{{ url_for('technician.modify_job', job_id=job.job_id) }}" class="btn btn-sm btn-outline-info">
+                                                        <a href="{{ url_for('technician.modify_job', job_id=job.job_id) }}" class="btn btn-sm btn-outline-info" title="Visualizar">
                                                             <i class="ti ti-eye"></i>
                                                         </a>
                                                         {% if not job.paid %}
-                                                            <a href="{{ url_for('administrator.pay_bills') }}" class="btn btn-sm btn-outline-success">
+                                                            <a href="{{ url_for('administrator.pay_bills') }}" class="btn btn-sm btn-outline-success" title="Baixar pagamento">
                                                                 <i class="ti ti-credit-card"></i>
                                                             </a>
                                                         {% endif %}
@@ -320,18 +320,18 @@ Billing History & Overdue Bills - Administrator Portal
                                                     {{ job.job_date }}
                                                 </td>
                                                 <td>
-                                                    <span class="fw-bold text-success">${{ "%.2f"|format(job.total_cost|float) }}</span>
+                                                    <span class="fw-bold text-success">R$ {{ "%.2f"|format(job.total_cost|float)|replace('.', ',') }}</span>
                                                 </td>
                                                 <td>
                                                     {% if job.completed %}
                                                         <span class="badge bg-success">
                                                             <i class="ti ti-circle-check me-1"></i>
-                                                            Completed
+                                                            Concluído
                                                         </span>
                                                     {% else %}
                                                         <span class="badge bg-warning">
                                                             <i class="ti ti-clock me-1"></i>
-                                                            In Progress
+                                                            Em Andamento
                                                         </span>
                                                     {% endif %}
                                                 </td>
@@ -339,29 +339,29 @@ Billing History & Overdue Bills - Administrator Portal
                                                     {% if job.paid %}
                                                         <span class="badge bg-success">
                                                             <i class="ti ti-credit-card me-1"></i>
-                                                            Paid
+                                                            Pago
                                                         </span>
                                                     {% else %}
                                                         {% if job.overdue %}
                                                             <span class="badge bg-danger">
                                                                 <i class="ti ti-alert-triangle me-1"></i>
-                                                                Overdue
+                                                                Vencido
                                                             </span>
                                                         {% else %}
                                                             <span class="badge bg-warning">
                                                                 <i class="ti ti-clock me-1"></i>
-                                                                Pending
+                                                                Pendente
                                                             </span>
                                                         {% endif %}
                                                     {% endif %}
                                                 </td>
                                                 <td>
                                                     <div class="d-flex gap-2">
-                                                        <a href="{{ url_for('technician.modify_job', job_id=job.job_id) }}" class="btn btn-sm btn-outline-info">
+                                                        <a href="{{ url_for('technician.modify_job', job_id=job.job_id) }}" class="btn btn-sm btn-outline-info" title="Visualizar">
                                                             <i class="ti ti-eye"></i>
                                                         </a>
                                                         {% if not job.paid %}
-                                                            <a href="{{ url_for('administrator.pay_bills') }}" class="btn btn-sm btn-outline-success">
+                                                            <a href="{{ url_for('administrator.pay_bills') }}" class="btn btn-sm btn-outline-success" title="Baixar pagamento">
                                                                 <i class="ti ti-credit-card"></i>
                                                             </a>
                                                         {% endif %}
@@ -376,19 +376,19 @@ Billing History & Overdue Bills - Administrator Portal
 
                         <!-- Legend -->
                         <div class="mt-3">
-                            <h6 class="text-muted mb-2">Legend:</h6>
+                            <h6 class="text-muted mb-2">Legenda:</h6>
                             <div class="d-flex flex-wrap gap-3">
                                 <div class="d-flex align-items-center">
                                     <div class="table-warning" style="width: 20px; height: 20px; border-radius: 3px; margin-right: 8px;"></div>
-                                    <small>Overdue Bills</small>
+                                    <small>Contas Vencidas</small>
                                 </div>
                                 <div class="d-flex align-items-center">
                                     <div class="table-light" style="width: 20px; height: 20px; border-radius: 3px; margin-right: 8px; border: 1px solid #dee2e6;"></div>
-                                    <small>Paid Bills</small>
+                                    <small>Contas Pagas</small>
                                 </div>
                                 <div class="d-flex align-items-center">
                                     <div class="bg-white" style="width: 20px; height: 20px; border-radius: 3px; margin-right: 8px; border: 1px solid #dee2e6;"></div>
-                                    <small>Regular Bills</small>
+                                    <small>Cobranças Regulares</small>
                                 </div>
                             </div>
                         </div>
@@ -398,17 +398,17 @@ Billing History & Overdue Bills - Administrator Portal
                             <div class="empty-icon">
                                 <i class="ti ti-file-text text-muted" style="font-size: 4rem;"></i>
                             </div>
-                            <div class="empty-title">No Bills Found</div>
+                            <div class="empty-title">Nenhuma Cobrança Encontrada</div>
                             <div class="empty-subtitle text-secondary">
                                 {% if selected_customer %}
-                                    This customer has no bills on record.
+                                    Este cliente não possui cobranças registradas.
                                 {% else %}
-                                    There are no bills in the system yet.
+                                    Ainda não há cobranças no sistema.
                                 {% endif %}
                             </div>
                             <a href="{{ url_for('administrator.customer_list') }}" class="btn btn-primary">
                                 <i class="ti ti-circle-plus me-1"></i>
-                                Schedule New Job
+                                Agendar Novo Serviço
                             </a>
                     </div>
                     {% endif %}

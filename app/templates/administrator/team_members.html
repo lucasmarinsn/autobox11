@@ -1,9 +1,9 @@
-﻿{% extends "base/layout_with_sidebar.html" %}
-{% block title %}Team Members - Administrator Portal{% endblock %}
+{% extends "base/layout_with_sidebar.html" %}
+{% block title %}Membros da Equipe - AutoBox 11{% endblock %}
 
 {% block breadcrumb_items %}
-<li class="breadcrumb-item"><a href="{{ url_for('main.dashboard') }}">Dashboard</a></li>
-<li class="breadcrumb-item active">Team Members</li>
+<li class="breadcrumb-item"><a href="{{ url_for('main.dashboard') }}">Painel Principal</a></li>
+<li class="breadcrumb-item active">Membros da Equipe</li>
 {% endblock %}
 
 {% block admin_content %}
@@ -15,9 +15,9 @@
                 <div>
                     <h1 class="h3 mb-0 d-flex align-items-center gap-2">
                         <i class="ti ti-users text-primary"></i>
-                        Team Members
+                        Membros da Equipe
                     </h1>
-                    <p class="text-muted mb-0">Manage your team and invite new members</p>
+                    <p class="text-muted mb-0">Gerencie sua equipe e envie convites para novos usuários</p>
                 </div>
             </div>
         </div>
@@ -30,28 +30,28 @@
                 <div class="card-body p-4">
                     <h5 class="fw-bold d-flex align-items-center gap-2 mb-3">
                         <i class="ti ti-user-plus text-success"></i>
-                        Invite Team Member
+                        Convidar Membro para a Equipe
                     </h5>
                     <form method="post" action="#">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <div class="row g-3 align-items-end">
                             <div class="col-md-5">
-                                <label class="form-label">Email Address</label>
-                                <input type="email" class="form-control" name="invite_email" placeholder="colleague@example.com" required>
+                                <label class="form-label">Endereço de E-mail</label>
+                                <input type="email" class="form-control" name="invite_email" placeholder="colega@exemplo.com" required>
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label">Role</label>
+                                <label class="form-label">Função / Perfil</label>
                                 <select class="form-select" name="invite_role" required>
-                                    <option value="">Select role...</option>
-                                    <option value="administrator">Administrator</option>
-                                    <option value="technician">Technician</option>
-                                    <option value="viewer">Viewer</option>
+                                    <option value="">Selecione a função...</option>
+                                    <option value="administrator">Administrador</option>
+                                    <option value="technician">Técnico / Mecânico</option>
+                                    <option value="viewer">Visualizador</option>
                                 </select>
                             </div>
                             <div class="col-md-3">
                                 <button type="submit" class="btn btn-success w-100">
                                     <i class="ti ti-send me-1"></i>
-                                    Send Invite
+                                    Enviar Convite
                                 </button>
                             </div>
                         </div>
@@ -68,7 +68,7 @@
                 <div class="card-header" style="background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%); color: white;">
                     <h5 class="card-title mb-0 d-flex align-items-center gap-2" style="color: white;">
                         <i class="ti ti-users"></i>
-                        Current Members
+                        Membros Atuais
                     </h5>
                 </div>
                 <div class="card-body">
@@ -76,11 +76,11 @@
                         <table class="table table-vcenter card-table">
                             <thead class="table-light">
                                 <tr>
-                                    <th>Name</th>
-                                    <th>Email</th>
-                                    <th>Role</th>
+                                    <th>Nome</th>
+                                    <th>E-mail</th>
+                                    <th>Função</th>
                                     <th>Status</th>
-                                    <th>Actions</th>
+                                    <th>Ações</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -102,24 +102,27 @@
                                     </td>
                                     <td>
                                         <span class="badge bg-{% if member.role == 'administrator' %}primary{% elif member.role == 'technician' %}info{% else %}secondary{% endif %}">
-                                            {{ member.role|title }}
+                                            {% if member.role == 'administrator' %}Administrador
+                                            {% elif member.role == 'technician' %}Técnico
+                                            {% elif member.role == 'viewer' %}Visualizador
+                                            {% else %}{{ member.role|title }}{% endif %}
                                         </span>
                                     </td>
                                     <td>
                                         {% if member.status|default('active') == 'active' %}
                                         <span class="badge bg-success">
                                             <i class="ti ti-circle-check me-1"></i>
-                                            Active
+                                            Ativo
                                         </span>
                                         {% elif member.status == 'invited' %}
                                         <span class="badge bg-warning">
                                             <i class="ti ti-clock me-1"></i>
-                                            Invited
+                                            Convidado
                                         </span>
                                         {% else %}
                                         <span class="badge bg-danger">
                                             <i class="ti ti-circle-x me-1"></i>
-                                            Inactive
+                                            Inativo
                                         </span>
                                         {% endif %}
                                     </td>
@@ -130,14 +133,14 @@
                                                 <input type="hidden" name="member_id" value="{{ member.id }}">
                                                 <select class="form-select form-select-sm d-inline-block" name="new_role" onchange="this.form.submit()" style="width: auto;">
                                                     <option value="administrator" {% if member.role == 'administrator' %}selected{% endif %}>Admin</option>
-                                                    <option value="technician" {% if member.role == 'technician' %}selected{% endif %}>Tech</option>
-                                                    <option value="viewer" {% if member.role == 'viewer' %}selected{% endif %}>Viewer</option>
+                                                    <option value="technician" {% if member.role == 'technician' %}selected{% endif %}>Técnico</option>
+                                                    <option value="viewer" {% if member.role == 'viewer' %}selected{% endif %}>Visualizador</option>
                                                 </select>
                                             </form>
-                                            <form method="post" action="#" class="d-inline" onsubmit="return confirm('Remove this team member?');">
+                                            <form method="post" action="#" class="d-inline" onsubmit="return confirm('Remover este membro da equipe?');">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                                 <input type="hidden" name="remove_member_id" value="{{ member.id }}">
-                                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Remover membro">
                                                     <i class="ti ti-user-minus"></i>
                                                 </button>
                                             </form>
@@ -148,7 +151,7 @@
                                 <tr>
                                     <td colspan="5" class="text-center text-muted py-4">
                                         <i class="ti ti-users mb-2 d-block mx-auto" style="font-size: 48px;"></i>
-                                        No team members yet. Invite someone above.
+                                        Nenhum membro na equipe ainda. Convide alguém acima.
                                     </td>
                                 </tr>
                                 {% endfor %}
