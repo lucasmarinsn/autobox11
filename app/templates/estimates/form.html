@@ -1,4 +1,4 @@
-﻿{% extends "base/layout.html" %}
+{% extends "base/layout.html" %}
 
 {% block title %}Novo orçamento - AutoBox 11{% endblock %}
 
@@ -58,20 +58,31 @@
         </div>
 
         <hr class="my-4">
-        <h2 class="h4">Itens</h2>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h4 mb-0">Itens</h2>
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-sm btn-outline-primary" id="btn-add-part">
+                    <i class="ti ti-plus me-1"></i>Adicionar Peça
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="btn-add-labor">
+                    <i class="ti ti-plus me-1"></i>Adicionar Mão de obra
+                </button>
+            </div>
+        </div>
         <div class="table-responsive">
-            <table class="table" id="items-table">
+            <table class="table table-vcenter" id="items-table">
                 <thead>
                     <tr>
-                        <th>Tipo</th>
+                        <th style="width: 140px;">Tipo</th>
                         <th>Descrição</th>
-                        <th>Qtd</th>
-                        <th>Preço unit.</th>
-                        <th>Desconto</th>
-                        <th>Custo est.</th>
+                        <th style="width: 90px;">Qtd</th>
+                        <th style="width: 130px;">Preço unit.</th>
+                        <th style="width: 100px;">Desconto</th>
+                        <th style="width: 130px;">Custo est.</th>
+                        <th style="width: 50px;"></th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody id="items-tbody">
                     <tr>
                         <td>
                             <select class="form-select" name="item_type">
@@ -79,24 +90,34 @@
                                 <option value="part">Peça</option>
                             </select>
                         </td>
-                        <td><input class="form-control" name="item_description" required></td>
+                        <td><input class="form-control" name="item_description" placeholder="Ex: Troca de pastilhas de freio" required></td>
                         <td><input class="form-control" name="item_quantity" value="1"></td>
                         <td><input class="form-control" name="item_unit_price" placeholder="0,00" required></td>
                         <td><input class="form-control" name="item_discount" value="0"></td>
                         <td><input class="form-control" name="item_estimated_cost" placeholder="0,00"></td>
+                        <td class="text-center">
+                            <button type="button" class="btn btn-ghost-danger btn-icon btn-sm btn-remove-row" title="Remover item" aria-label="Remover item">
+                                <i class="ti ti-trash"></i>
+                            </button>
+                        </td>
                     </tr>
                     <tr>
                         <td>
                             <select class="form-select" name="item_type">
-                                <option value="part">Peça</option>
+                                <option value="part" selected>Peça</option>
                                 <option value="labor">Mão de obra</option>
                             </select>
                         </td>
-                        <td><input class="form-control" name="item_description"></td>
+                        <td><input class="form-control" name="item_description" placeholder="Ex: Jogo de pastilha dianteira"></td>
                         <td><input class="form-control" name="item_quantity" value="1"></td>
                         <td><input class="form-control" name="item_unit_price" placeholder="0,00"></td>
                         <td><input class="form-control" name="item_discount" value="0"></td>
                         <td><input class="form-control" name="item_estimated_cost" placeholder="0,00"></td>
+                        <td class="text-center">
+                            <button type="button" class="btn btn-ghost-danger btn-icon btn-sm btn-remove-row" title="Remover item" aria-label="Remover item">
+                                <i class="ti ti-trash"></i>
+                            </button>
+                        </td>
                     </tr>
                 </tbody>
             </table>
@@ -107,4 +128,83 @@
         <button type="submit" class="btn btn-accent">Salvar orçamento</button>
     </div>
 </form>
+
+<template id="row-template">
+    <tr>
+        <td>
+            <select class="form-select" name="item_type">
+                <option value="part">Peça</option>
+                <option value="labor">Mão de obra</option>
+            </select>
+        </td>
+        <td><input class="form-control" name="item_description" placeholder="" required></td>
+        <td><input class="form-control" name="item_quantity" value="1"></td>
+        <td><input class="form-control" name="item_unit_price" placeholder="0,00" required></td>
+        <td><input class="form-control" name="item_discount" value="0"></td>
+        <td><input class="form-control" name="item_estimated_cost" placeholder="0,00"></td>
+        <td class="text-center">
+            <button type="button" class="btn btn-ghost-danger btn-icon btn-sm btn-remove-row" title="Remover item" aria-label="Remover item">
+                <i class="ti ti-trash"></i>
+            </button>
+        </td>
+    </tr>
+</template>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const tbody = document.getElementById('items-tbody');
+    const template = document.getElementById('row-template');
+    const btnAddPart = document.getElementById('btn-add-part');
+    const btnAddLabor = document.getElementById('btn-add-labor');
+
+    function createRow(type) {
+        const clone = template.content.cloneNode(true);
+        const row = clone.querySelector('tr');
+        const select = row.querySelector('select[name="item_type"]');
+        const descInput = row.querySelector('input[name="item_description"]');
+        
+        if (type === 'labor') {
+            select.value = 'labor';
+            descInput.placeholder = 'Ex: Serviço de alinhamento';
+        } else {
+            select.value = 'part';
+            descInput.placeholder = 'Ex: Filtro de óleo';
+        }
+        tbody.appendChild(row);
+        descInput.focus();
+    }
+
+    if (btnAddPart) {
+        btnAddPart.addEventListener('click', function() {
+            createRow('part');
+        });
+    }
+
+    if (btnAddLabor) {
+        btnAddLabor.addEventListener('click', function() {
+            createRow('labor');
+        });
+    }
+
+    tbody.addEventListener('click', function(e) {
+        const btn = e.target.closest('.btn-remove-row');
+        if (btn) {
+            const rows = tbody.querySelectorAll('tr');
+            if (rows.length <= 1) {
+                // Keep at least one row, just clear values
+                const row = rows[0];
+                row.querySelectorAll('input').forEach(input => {
+                    if (input.name === 'item_quantity') input.value = '1';
+                    else if (input.name === 'item_discount') input.value = '0';
+                    else input.value = '';
+                });
+            } else {
+                btn.closest('tr').remove();
+            }
+        }
+    });
+});
+</script>
 {% endblock %}
