@@ -123,9 +123,31 @@ body {
     border-bottom: 3px solid var(--ab-brand) !important;
 }
 
+.ab-navbar .navbar-nav {
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.ab-navbar .nav-link {
+    white-space: nowrap !important;
+    display: inline-flex;
+    align-items: center;
+    padding: 0.45rem 0.65rem !important;
+    font-size: 0.875rem;
+}
+
+.ab-navbar-brand-text {
+    white-space: nowrap;
+    font-weight: 600;
+}
+
+.ab-tenant-name {
+    max-width: 180px;
+}
+
 .ab-navbar-logo {
-    height: 36px;
-    width: 36px;
+    height: 34px;
+    width: 34px;
     border-radius: 0.5rem;
     background: var(--ab-brand);
 }

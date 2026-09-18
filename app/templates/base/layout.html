@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
@@ -43,9 +43,9 @@
     <header class="navbar navbar-expand-lg navbar-dark ab-navbar">
         <div class="container-xl">
             <!-- Brand Logo -->
-            <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('main.index') }}">
-                <img src="{{ url_for('static', filename='images/autobox11-logo.jpg') }}" alt="AutoBox 11" class="ab-navbar-logo">
-                <span>AutoBox 11{% if current_tenant %} &middot; {{ current_tenant.name }}{% endif %}</span>
+            <a class="navbar-brand d-flex align-items-center gap-2 me-3" href="{{ url_for('main.index') }}">
+                <img src="{{ url_for('static', filename='images/autobox11-logo.jpg') }}" alt="AutoBox 11" class="ab-navbar-logo flex-shrink-0">
+                <span class="ab-navbar-brand-text">AutoBox 11{% if current_tenant and current_tenant.name != 'AutoBox 11' %} &middot; <span class="d-inline-block text-truncate align-bottom ab-tenant-name">{{ current_tenant.name }}</span>{% endif %}</span>
             </a>
 
             {% if user_tenants and user_tenants|length > 1 %}
@@ -96,13 +96,6 @@
                                 <a class="nav-link {% if request.endpoint and 'administrator' in request.endpoint and 'dashboard' in request.endpoint %}active{% endif %}" href="{{ url_for('administrator.dashboard') }}">
                                     <i class="ti ti-shield me-1"></i>
                                     <span>Administração</span>
-                                </a>
-                            </li>
-                            <!-- Also show technician tools for admin/owner -->
-                            <li class="nav-item">
-                                <a class="nav-link {% if request.endpoint and 'technician' in request.endpoint and 'current' in request.endpoint %}active{% endif %}" href="{{ url_for('technician.current_jobs') }}">
-                                    <i class="ti ti-clipboard-list me-1"></i>
-                                    <span>Ordens de serviço</span>
                                 </a>
                             </li>
                         {% elif session.current_role in ('manager', 'technician') %}
